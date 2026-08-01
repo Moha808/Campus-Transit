@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 
 const AuthContext = createContext();
@@ -24,7 +24,6 @@ export const AuthProvider = ({ children }) => {
             setUserData(userDoc.data());
           } else {
             // Fallback: If user was created directly in Firebase Auth console, create a DB doc for them
-            const { setDoc } = await import('firebase/firestore');
             const fallbackData = {
               name: user.displayName || 'Unknown User',
               email: user.email,
@@ -36,6 +35,7 @@ export const AuthProvider = ({ children }) => {
           }
         } catch (error) {
           console.error("Error fetching user data:", error);
+          alert("Login successful, but we couldn't load your profile from Firestore database. Please ensure you have created a Firestore Database in your Firebase console and set the rules to allow reads/writes. Error: " + error.message);
           setUserData(null);
         }
       } else {

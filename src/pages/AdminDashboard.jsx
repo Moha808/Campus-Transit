@@ -13,7 +13,13 @@ const ShieldAlert = ({ className }) => <svg className={className} xmlns="http://
 const BarChart3 = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><rect width="4" height="7" x="7" y="10" rx="1"/><rect width="4" height="12" x="15" y="5" rx="1"/></svg>;
 
 const AdminDashboard = () => {
-  const [activeTab, setActiveTab] = useState('users'); 
+  const pathParts = window.location.pathname.split('/');
+  const activeTab = pathParts[2] || 'users';
+  
+  const setActiveTab = (tab) => {
+    window.history.pushState({}, '', `/admin/${tab}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
   const [users, setUsers] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [bookings, setBookings] = useState([]);
@@ -129,33 +135,81 @@ const AdminDashboard = () => {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-900 transition-colors flex flex-col md:flex-row">
       
-      {/* Sidebar Navigation */}
-      <aside className="w-full md:w-64 bg-slate-900 border-r border-slate-800 flex flex-row md:flex-col overflow-x-auto md:overflow-x-hidden text-white transition-colors custom-scrollbar">
-        <div className="p-6 hidden md:block border-b border-slate-800">
+      {/* Sidebar Navigation - Hidden on Mobile */}
+      <aside className="hidden md:block w-64 bg-slate-900 border-r border-slate-800 flex flex-col text-white transition-colors duration-300">
+        <div className="p-6 border-b border-slate-800">
           <h2 className="text-xl font-bold">Admin Console</h2>
           <p className="text-sm text-slate-400 mt-1">Global System Control</p>
         </div>
-        <nav className="flex-1 p-3 md:p-4 flex flex-row md:flex-col gap-2 min-w-max md:min-w-0">
-          <button onClick={() => setActiveTab('users')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'users' ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800'}`}>
-            <Users className="h-5 w-5 md:mr-3" /> <span className="hidden md:inline ml-2">User Management</span>
+        <nav className="flex-1 p-4 flex flex-col gap-2">
+          <button 
+            onClick={() => setActiveTab('users')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'users' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <Users className="h-5 w-5 mr-3" /> 
+            <span>Users</span>
           </button>
-          <button onClick={() => setActiveTab('vehicles')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'vehicles' ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800'}`}>
-            <Car className="h-5 w-5 md:mr-3" /> <span className="hidden md:inline ml-2">Fleet Overview</span>
+          
+          <button 
+            onClick={() => setActiveTab('vehicles')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'vehicles' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <Car className="h-5 w-5 mr-3" /> 
+            <span>Fleet</span>
           </button>
-          <button onClick={() => setActiveTab('tasks')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'tasks' ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800'}`}>
-            <ClipboardList className="h-5 w-5 md:mr-3" /> <span className="hidden md:inline ml-2">Tasks & Operations</span>
+          
+          <button 
+            onClick={() => setActiveTab('tasks')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'tasks' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <ClipboardList className="h-5 w-5 mr-3" /> 
+            <span>Tasks</span>
           </button>
-          <button onClick={() => setActiveTab('payments')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'payments' ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800'}`}>
-            <CreditCard className="h-5 w-5 md:mr-3" /> <span className="hidden md:inline ml-2">Payments Log</span>
+          
+          <button 
+            onClick={() => setActiveTab('payments')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'payments' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <CreditCard className="h-5 w-5 mr-3" /> 
+            <span>Payments</span>
           </button>
-          <button onClick={() => setActiveTab('complaints')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'complaints' ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800'}`}>
-            <ShieldAlert className="h-5 w-5 md:mr-3" /> <span className="hidden md:inline ml-2">Complaints</span>
+          
+          <button 
+            onClick={() => setActiveTab('complaints')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'complaints' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <ShieldAlert className="h-5 w-5 mr-3" /> 
+            <span>Complaints</span>
           </button>
-          <button onClick={() => setActiveTab('reports')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'reports' ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800'}`}>
-            <BarChart3 className="h-5 w-5 md:mr-3" /> <span className="hidden md:inline ml-2">Analytics & Reports</span>
+          
+          <button 
+            onClick={() => setActiveTab('reports')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'reports' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <BarChart3 className="h-5 w-5 mr-3" /> 
+            <span>Analytics</span>
           </button>
-          <button onClick={() => setActiveTab('settings')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'settings' ? 'bg-primary-600 text-white' : 'text-slate-300 hover:bg-slate-800'}`}>
-            <Settings className="h-5 w-5 md:mr-3" /> <span className="hidden md:inline ml-2">System Settings</span>
+          
+          <button 
+            onClick={() => setActiveTab('settings')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'settings' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <Settings className="h-5 w-5 mr-3" /> 
+            <span>Settings</span>
           </button>
         </nav>
       </aside>

@@ -14,7 +14,13 @@ const Bell = ({ className }) => <svg className={className} xmlns="http://www.w3.
 
 const StudentDashboard = () => {
   const { userData, currentUser } = useAuth();
-  const [activeTab, setActiveTab] = useState('book');
+  const pathParts = window.location.pathname.split('/');
+  const activeTab = pathParts[2] || 'book';
+  
+  const setActiveTab = (tab) => {
+    window.history.pushState({}, '', `/student/${tab}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
   
   // Data States
   const [routes, setRoutes] = useState([]);
@@ -283,21 +289,36 @@ const StudentDashboard = () => {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-900 transition-colors flex flex-col md:flex-row">
       
-      {/* Sidebar Navigation */}
-      <aside className="w-full md:w-64 bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 flex flex-row md:flex-col overflow-x-auto md:overflow-x-hidden transition-colors custom-scrollbar">
-        <div className="p-6 hidden md:block border-b border-gray-100 dark:border-slate-700">
+      {/* Sidebar Navigation - Hidden on Mobile */}
+      <aside className="hidden md:block w-64 bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 flex flex-col transition-colors duration-300">
+        <div className="p-6 border-b border-gray-100 dark:border-slate-700">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Student Portal</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Book & Travel safely</p>
         </div>
-        <nav className="flex-1 p-3 md:p-4 flex flex-row md:flex-col gap-2 min-w-max md:min-w-0">
-          <button onClick={() => setActiveTab('book')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'book' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'}`}>
-            <Map className="h-5 w-5 md:mr-3" />
-            <span className="hidden md:inline ml-2">Book Vehicle</span>
+        <nav className="flex-1 p-4 flex flex-col gap-2">
+          <button 
+            onClick={() => setActiveTab('book')} 
+            className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+              activeTab === 'book' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <Map className="h-5 w-5 mr-3" />
+            <span>Book Vehicle</span>
           </button>
-          <button onClick={() => setActiveTab('trips')} className={`flex-shrink-0 flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'trips' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'}`}>
+          
+          <button 
+            onClick={() => setActiveTab('trips')} 
+            className={`flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg transition-colors relative ${
+              activeTab === 'trips' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
             <div className="flex items-center">
-              <Clock className="h-5 w-5 md:mr-3" />
-              <span className="hidden md:inline ml-2">My Trips</span>
+              <Clock className="h-5 w-5 mr-3" />
+              <span>My Trips</span>
             </div>
             {activeTripsCount > 0 && (
               <span className="bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full font-bold ml-2 animate-pulse">
@@ -305,13 +326,29 @@ const StudentDashboard = () => {
               </span>
             )}
           </button>
-          <button onClick={() => setActiveTab('complaints')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'complaints' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'}`}>
-            <ShieldAlert className="h-5 w-5 md:mr-3" />
-            <span className="hidden md:inline ml-2">Complaints</span>
+
+          <button 
+            onClick={() => setActiveTab('complaints')} 
+            className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+              activeTab === 'complaints' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <ShieldAlert className="h-5 w-5 mr-3" />
+            <span>Complaints</span>
           </button>
-          <button onClick={() => setActiveTab('profile')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'profile' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'}`}>
-            <UserCircle className="h-5 w-5 md:mr-3" />
-            <span className="hidden md:inline ml-2">Profile</span>
+
+          <button 
+            onClick={() => setActiveTab('profile')} 
+            className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+              activeTab === 'profile' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <UserCircle className="h-5 w-5 mr-3" />
+            <span>Profile</span>
           </button>
         </nav>
       </aside>

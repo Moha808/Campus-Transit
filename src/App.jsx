@@ -93,7 +93,7 @@ function AppContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-slate-900 transition-colors">
-      <Navbar />
+      <Navbar currentPath={currentPath} />
       <main className="flex-grow">
         {renderPage()}
       </main>

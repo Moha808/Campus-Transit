@@ -12,7 +12,13 @@ const Map = ({ className }) => <svg className={className} xmlns="http://www.w3.o
 
 const OfficerDashboard = () => {
   const { userData } = useAuth();
-  const [activeTab, setActiveTab] = useState('approvals');
+  const pathParts = window.location.pathname.split('/');
+  const activeTab = pathParts[2] || 'approvals';
+  
+  const setActiveTab = (tab) => {
+    window.history.pushState({}, '', `/officer/${tab}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
   
   // Data
   const [vehicles, setVehicles] = useState([]);
@@ -190,28 +196,59 @@ const OfficerDashboard = () => {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-900 transition-colors flex flex-col md:flex-row">
       
-      {/* Sidebar Navigation */}
-      <aside className="w-full md:w-64 bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 flex flex-row md:flex-col overflow-x-auto md:overflow-x-hidden transition-colors custom-scrollbar">
-        <div className="p-6 hidden md:block border-b border-gray-100 dark:border-slate-700">
+      {/* Sidebar Navigation - Hidden on Mobile */}
+      <aside className="hidden md:block w-64 bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 flex flex-col transition-colors duration-300">
+        <div className="p-6 border-b border-gray-100 dark:border-slate-700">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Transport Office</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Operational Control</p>
         </div>
-        <nav className="flex-1 p-3 md:p-4 flex flex-row md:flex-col gap-2 min-w-max md:min-w-0">
-          <button onClick={() => setActiveTab('approvals')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'approvals' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'}`}>
-            <ShieldCheck className="h-5 w-5 md:mr-3" />
-            <span className="hidden md:inline ml-2">Vehicle Approvals</span>
+        <nav className="flex-1 p-4 flex flex-col gap-2">
+          <button 
+            onClick={() => setActiveTab('approvals')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'approvals' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <ShieldCheck className="h-5 w-5 mr-3" />
+            <span>Approvals</span>
           </button>
-          <button onClick={() => setActiveTab('routes')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'routes' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'}`}>
-            <Map className="h-5 w-5 md:mr-3" />
-            <span className="hidden md:inline ml-2">Route Management</span>
+          
+          <button 
+            onClick={() => setActiveTab('routes')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'routes' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <Map className="h-5 w-5 mr-3" />
+            <span>Routes</span>
           </button>
-          <button onClick={() => setActiveTab('tasks')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'tasks' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'}`}>
-            <ClipboardList className="h-5 w-5 md:mr-3" />
-            <span className="hidden md:inline ml-2">Task Assignment</span>
+          
+          <button 
+            onClick={() => setActiveTab('tasks')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'tasks' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <ClipboardList className="h-5 w-5 mr-3" />
+            <span>Tasks</span>
           </button>
-          <button onClick={() => setActiveTab('reports')} className={`flex-shrink-0 flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'reports' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'}`}>
-            <FileBarChart className="h-5 w-5 md:mr-3" />
-            <span className="hidden md:inline ml-2">Reports & Issues</span>
+
+          <button 
+            onClick={() => setActiveTab('reports')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'reports' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <FileBarChart className="h-5 w-5 mr-3" />
+            <span>Reports</span>
           </button>
         </nav>
       </aside>
