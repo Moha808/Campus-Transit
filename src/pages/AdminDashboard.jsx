@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react';
 import { db } from '../firebase';
-import { collection, query, getDocs, doc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, query, getDocs, doc, updateDoc, deleteDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { initializeApp } from 'firebase/app';
+import { getAuth, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
+import { firebaseConfig } from '../firebase';
 import Modal from '../components/Modal';
 
 
 const Users = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+const UserCog = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m16.6 18.7.3-.9"/><path d="m19.1 12.2.3-.9"/><path d="m19.6 18.7-.4-1"/><path d="m16.8 12.3-.4-1"/><path d="m14.3 16.6 1-.4"/><path d="m20.7 13.8 1-.4"/><circle cx="18" cy="15" r="3"/></svg>;
 const Car = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>;
 const ClipboardList = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>;
 const Settings = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>;
@@ -24,6 +28,12 @@ const AdminDashboard = () => {
   const [vehicles, setVehicles] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [complaints, setComplaints] = useState([]);
+
+  // New Officer State
+  const [newOfficerName, setNewOfficerName] = useState('');
+  const [newOfficerEmail, setNewOfficerEmail] = useState('');
+  const [newOfficerPassword, setNewOfficerPassword] = useState('');
+  const [isCreatingOfficer, setIsCreatingOfficer] = useState(false);
 
   // Modal State
   const [modalConfig, setModalConfig] = useState({ isOpen: false });
@@ -100,22 +110,6 @@ const AdminDashboard = () => {
     });
   };
 
-  const handleUpdateRole = (userId, newRole) => {
-    setModalConfig({
-      isOpen: true,
-      title: 'Update User Role',
-      message: `Are you sure you want to change this user's role to ${newRole}? This will grant them new privileges.`,
-      type: 'danger',
-      confirmText: 'Yes, update role',
-      onClose: () => setModalConfig({ isOpen: false }),
-      onConfirm: async () => {
-        setModalConfig({ isOpen: false });
-        await updateDoc(doc(db, 'users', userId), { role: newRole });
-        fetchUsers();
-      }
-    });
-  };
-
   const handleDeleteUser = (userId) => {
     setModalConfig({
       isOpen: true,
@@ -132,20 +126,69 @@ const AdminDashboard = () => {
     });
   };
 
+  const handleCreateOfficer = async (e) => {
+    e.preventDefault();
+    if (!newOfficerName || !newOfficerEmail || !newOfficerPassword) return;
+    
+    setIsCreatingOfficer(true);
+    try {
+      const secondaryApp = initializeApp(firebaseConfig, "SecondaryApp");
+      const secondaryAuth = getAuth(secondaryApp);
+      
+      const userCredential = await createUserWithEmailAndPassword(secondaryAuth, newOfficerEmail, newOfficerPassword);
+      const newUserId = userCredential.user.uid;
+      
+      await setDoc(doc(db, 'users', newUserId), {
+        name: newOfficerName,
+        email: newOfficerEmail,
+        role: 'officer',
+        createdAt: serverTimestamp()
+      });
+      
+      await signOut(secondaryAuth);
+      
+      setNewOfficerName('');
+      setNewOfficerEmail('');
+      setNewOfficerPassword('');
+      fetchUsers();
+      
+      setModalConfig({
+        isOpen: true,
+        title: 'Officer Created',
+        message: 'Transport Officer account created successfully.',
+        type: 'info',
+        confirmText: 'OK',
+        onClose: () => setModalConfig({ isOpen: false })
+      });
+    } catch (err) {
+      console.error(err);
+      setModalConfig({
+        isOpen: true,
+        title: 'Error',
+        message: 'Failed to create officer: ' + err.message,
+        type: 'danger',
+        confirmText: 'OK',
+        onClose: () => setModalConfig({ isOpen: false })
+      });
+    } finally {
+      setIsCreatingOfficer(false);
+    }
+  };
+
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-900 transition-colors flex flex-col md:flex-row">
       
       {/* Sidebar Navigation - Hidden on Mobile */}
-      <aside className="hidden md:block w-64 bg-slate-900 border-r border-slate-800 flex flex-col text-white transition-colors duration-300">
-        <div className="p-6 border-b border-slate-800">
-          <h2 className="text-xl font-bold">Admin Console</h2>
-          <p className="text-sm text-slate-400 mt-1">Global System Control</p>
+      <aside className="hidden md:block w-64 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 flex flex-col transition-colors duration-300">
+        <div className="p-6 border-b border-gray-100 dark:border-slate-800">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Admin Console</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Global System Control</p>
         </div>
         <nav className="flex-1 p-4 flex flex-col gap-2">
           <button 
             onClick={() => setActiveTab('users')} 
             className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'users' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+              activeTab === 'users' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
             }`}
           >
             <Users className="h-5 w-5 mr-3" /> 
@@ -155,7 +198,7 @@ const AdminDashboard = () => {
           <button 
             onClick={() => setActiveTab('vehicles')} 
             className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'vehicles' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+              activeTab === 'vehicles' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
             }`}
           >
             <Car className="h-5 w-5 mr-3" /> 
@@ -163,9 +206,19 @@ const AdminDashboard = () => {
           </button>
           
           <button 
+            onClick={() => setActiveTab('officers')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'officers' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <UserCog className="h-5 w-5 mr-3" /> 
+            <span>Officers</span>
+          </button>
+          
+          <button 
             onClick={() => setActiveTab('tasks')} 
             className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'tasks' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+              activeTab === 'tasks' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
             }`}
           >
             <ClipboardList className="h-5 w-5 mr-3" /> 
@@ -175,7 +228,7 @@ const AdminDashboard = () => {
           <button 
             onClick={() => setActiveTab('payments')} 
             className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'payments' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+              activeTab === 'payments' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
             }`}
           >
             <CreditCard className="h-5 w-5 mr-3" /> 
@@ -185,7 +238,7 @@ const AdminDashboard = () => {
           <button 
             onClick={() => setActiveTab('complaints')} 
             className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'complaints' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+              activeTab === 'complaints' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
             }`}
           >
             <ShieldAlert className="h-5 w-5 mr-3" /> 
@@ -195,7 +248,7 @@ const AdminDashboard = () => {
           <button 
             onClick={() => setActiveTab('reports')} 
             className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'reports' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+              activeTab === 'reports' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
             }`}
           >
             <BarChart3 className="h-5 w-5 mr-3" /> 
@@ -205,7 +258,7 @@ const AdminDashboard = () => {
           <button 
             onClick={() => setActiveTab('settings')} 
             className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'settings' ? 'bg-primary-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'
+              activeTab === 'settings' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
             }`}
           >
             <Settings className="h-5 w-5 mr-3" /> 
@@ -248,16 +301,14 @@ const AdminDashboard = () => {
                           <div className="text-sm text-gray-500 dark:text-gray-400">{u.email}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <select 
-                            value={u.role || 'student'} 
-                            onChange={(e) => handleUpdateRole(u.id, e.target.value)}
-                            className="text-sm bg-gray-50 dark:bg-slate-900 border border-gray-300 dark:border-slate-600 rounded-md p-1.5 focus:ring-primary-500 text-gray-900 dark:text-white"
-                          >
-                            <option value="student">Student</option>
-                            <option value="driver">Driver</option>
-                            <option value="officer">Officer</option>
-                            <option value="admin">Admin</option>
-                          </select>
+                          <span className={`px-2.5 py-1 text-xs font-bold uppercase rounded-full tracking-wider ${
+                            u.role === 'admin' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400' :
+                            u.role === 'officer' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' :
+                            u.role === 'driver' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' :
+                            'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                          }`}>
+                            {u.role || 'student'}
+                          </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                           {u.createdAt ? u.createdAt.toDate().toLocaleDateString() : 'N/A'}
@@ -271,6 +322,86 @@ const AdminDashboard = () => {
                 </table>
               </div>
             </div>
+          )}
+          {/* OFFICERS TAB */}
+          {activeTab === 'officers' && (
+            <div className="space-y-6">
+              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 p-6 transition-colors">
+                <h3 className="font-bold text-gray-900 dark:text-white mb-4">Create Transport Officer Account</h3>
+                <form onSubmit={handleCreateOfficer} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+                    <input 
+                      type="text" required value={newOfficerName} onChange={e => setNewOfficerName(e.target.value)} 
+                      className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-2.5 bg-white dark:bg-slate-900 text-gray-900 dark:text-white" placeholder="John Doe" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
+                    <input 
+                      type="email" required value={newOfficerEmail} onChange={e => setNewOfficerEmail(e.target.value)} 
+                      className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-2.5 bg-white dark:bg-slate-900 text-gray-900 dark:text-white" placeholder="officer@campus.edu" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Default Password</label>
+                    <input 
+                      type="password" required value={newOfficerPassword} onChange={e => setNewOfficerPassword(e.target.value)} 
+                      className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-2.5 bg-white dark:bg-slate-900 text-gray-900 dark:text-white" placeholder="••••••••" 
+                    />
+                  </div>
+                  <button type="submit" disabled={isCreatingOfficer} className="w-full bg-primary-600 text-white font-bold py-2.5 px-4 rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50">
+                    {isCreatingOfficer ? 'Creating...' : 'Create Officer'}
+                  </button>
+                </form>
+              </div>
+
+              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+                <div className="p-4 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
+                  <h3 className="font-bold text-gray-900 dark:text-white">Active Transport Officers</h3>
+                  <span className="bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-400 py-1 px-3 rounded-full text-xs font-bold">
+                    {users.filter(u => u.role === 'officer').length} Active
+                  </span>
+                </div>
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+                  <thead className="bg-gray-50 dark:bg-slate-900">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Officer Details</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Appointed On</th>
+                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                    {users.filter(u => u.role === 'officer').length === 0 ? (
+                      <tr>
+                        <td colSpan="4" className="px-6 py-8 text-center text-gray-500">No Transport Officers appointed yet.</td>
+                      </tr>
+                    ) : users.filter(u => u.role === 'officer').map(u => (
+                      <tr key={u.id} className="hover:bg-gray-50 dark:hover:bg-slate-700/50">
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="font-medium text-gray-900 dark:text-white">{u.name}</div>
+                          <div className="text-sm text-gray-500 dark:text-gray-400">{u.email}</div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className="px-2.5 py-1 text-xs font-bold uppercase rounded-full tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+                            Officer
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                          {u.createdAt ? u.createdAt.toDate().toLocaleDateString() : 'N/A'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <button onClick={() => handleDeleteUser(u.id)} className="text-red-600 dark:text-red-400 hover:text-red-900 hover:underline px-3 py-1 bg-red-50 dark:bg-red-900/20 rounded-md transition-colors font-bold">Revoke Access</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
           )}
 
           {/* PAYMENTS TAB */}

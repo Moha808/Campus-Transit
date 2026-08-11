@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { db } from '../firebase';
-import { collection, query, getDocs, doc, updateDoc, setDoc, where, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { collection, query, getDocs, doc, getDoc, updateDoc, setDoc, where, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import Modal from '../components/Modal';
 
 const LayoutDashboard = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>;
@@ -76,10 +76,20 @@ const DriverDashboard = () => {
   }, [currentUser]);
 
   const fetchVehicle = async () => {
-    const q = query(collection(db, 'vehicles'), where('driver_id', '==', currentUser.uid));
-    const snap = await getDocs(q);
-    if (!snap.empty) {
-      setVehicle({ id: snap.docs[0].id, ...snap.docs[0].data() });
+    try {
+      const docRef = doc(db, 'vehicles', currentUser.uid);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        setVehicle({ id: docSnap.id, ...docSnap.data() });
+      } else {
+        const q = query(collection(db, 'vehicles'), where('driver_id', '==', currentUser.uid));
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          setVehicle({ id: snap.docs[0].id, ...snap.docs[0].data() });
+        }
+      }
+    } catch (e) {
+      console.error(e);
     }
   };
 

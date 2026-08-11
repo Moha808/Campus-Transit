@@ -335,7 +335,7 @@ const OfficerDashboard = () => {
                   <thead className="bg-gray-50 dark:bg-slate-900">
                     <tr>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Vehicle Details</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Driver ID</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Driver Details</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
                       <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Action</th>
                     </tr>
@@ -347,8 +347,9 @@ const OfficerDashboard = () => {
                           <div className="text-sm font-medium text-gray-900 dark:text-white">{vehicle.vehicle_type || 'Unknown'}</div>
                           <div className="text-sm text-gray-500 dark:text-gray-400 uppercase">{vehicle.plate_number || 'N/A'}</div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                          {vehicle.driver_id ? `${vehicle.driver_id.substring(0,8)}...` : 'Unassigned'}
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="font-medium text-gray-900 dark:text-white">{vehicle.driver_name || 'Unknown Driver'}</div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">ID: {vehicle.driver_id ? `${vehicle.driver_id.substring(0,8)}...` : 'Unassigned'}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className={`px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full uppercase tracking-wide

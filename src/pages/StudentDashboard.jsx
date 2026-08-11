@@ -37,6 +37,7 @@ const StudentDashboard = () => {
 
   // Complaint Form State
   const [complaintText, setComplaintText] = useState('');
+  const [complaintDriver, setComplaintDriver] = useState('');
 
   // Modal State
   const [modalConfig, setModalConfig] = useState({ isOpen: false });
@@ -208,14 +209,20 @@ const StudentDashboard = () => {
     if (!complaintText) return;
 
     try {
+      const targetDriver = drivers.find(d => d.id === complaintDriver);
+      const targetDriverName = targetDriver ? (targetDriver.name || targetDriver.email) : 'General / Unspecified';
+
       await addDoc(collection(db, 'complaints'), {
         student_id: currentUser.uid,
         student_name: userData.name,
         complaint: complaintText,
+        target_driver_id: complaintDriver || null,
+        target_driver_name: targetDriverName,
         status: 'open',
         createdAt: serverTimestamp()
       });
       setComplaintText('');
+      setComplaintDriver('');
       fetchComplaints();
       setModalConfig({
         isOpen: true,
@@ -437,26 +444,8 @@ const StudentDashboard = () => {
                     </div>
                   </div>
 
-                  <div className="mt-6 mb-6">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Campus Zone Map (Kvom)</label>
-                    <div className="h-64 w-full rounded-xl overflow-hidden border border-gray-200 dark:border-slate-700 relative bg-gray-100 dark:bg-slate-900">
-                      <iframe 
-                        width="100%" 
-                        height="100%" 
-                        frameBorder="0" 
-                        scrolling="no" 
-                        marginHeight="0" 
-                        marginWidth="0" 
-                        src={`https://maps.google.com/maps?q=9.729463531783063,8.78837763714498&t=k&z=18&ie=UTF8&iwloc=&output=embed`}
-                        style={{ border: 'none' }}
-                        title="Kvom Campus Restricted Map"
-                      ></iframe>
-                      <div className="absolute top-2 right-2 bg-white/90 dark:bg-slate-800/90 px-3 py-1 rounded text-xs font-bold text-gray-700 dark:text-gray-300 shadow-sm backdrop-blur-sm pointer-events-none border border-gray-200 dark:border-slate-600">
-                        📍 Kvom Campus
-                      </div>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-2 text-center">Map centered precisely at Kvom coordinates (9.7294, 8.7883).</p>
-                  </div>
+
+
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Select Driver (Optional)</label>
@@ -561,6 +550,19 @@ const StudentDashboard = () => {
               <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">File a Report</h3>
                 <form onSubmit={submitComplaint} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Select Driver / Vehicle (Optional)</label>
+                    <select 
+                      value={complaintDriver}
+                      onChange={e => setComplaintDriver(e.target.value)}
+                      className="w-full px-4 py-3 border border-gray-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
+                    >
+                      <option value="">General Issue (No specific driver)</option>
+                      {drivers.map(driver => (
+                        <option key={driver.id} value={driver.id}>{driver.name || driver.email || 'Unnamed Driver'}</option>
+                      ))}
+                    </select>
+                  </div>
                   <textarea 
                     value={complaintText}
                     onChange={e => setComplaintText(e.target.value)}
@@ -591,6 +593,11 @@ const StudentDashboard = () => {
                           </span>
                         </div>
                         <p className="text-gray-800 dark:text-gray-200 text-sm">{c.complaint}</p>
+                        {c.target_driver_name && c.target_driver_name !== 'General / Unspecified' && (
+                          <div className="mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400">
+                            Target: {c.target_driver_name}
+                          </div>
+                        )}
                       </div>
                     ))
                   )}

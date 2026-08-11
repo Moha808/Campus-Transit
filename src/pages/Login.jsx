@@ -38,16 +38,22 @@ const Login = () => {
     setMessage('');
     
     if (!email) {
-      setError('Please enter your email address first to reset your password.');
+      setError('Please enter your email address in the field above first, then click Forgot Password.');
       return;
     }
 
     setLoading(true);
     try {
       await sendPasswordResetEmail(auth, email);
-      setMessage('Password reset link sent! Please check your inbox.');
+      setMessage('Password reset link sent! Please check your inbox and spam folder.');
     } catch (err) {
-      setError(err.message);
+      if (err.code === 'auth/user-not-found') {
+        setError('No account found with this email address.');
+      } else if (err.code === 'auth/invalid-email') {
+        setError('Please enter a valid email address.');
+      } else {
+        setError('Failed to send reset email. ' + err.message);
+      }
     } finally {
       setLoading(false);
     }
