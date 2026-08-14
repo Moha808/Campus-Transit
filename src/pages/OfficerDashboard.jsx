@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { db } from '../firebase';
-import { collection, query, getDocs, doc, updateDoc, addDoc, deleteDoc, serverTimestamp, where } from 'firebase/firestore';
+import { collection, query, getDocs, doc, updateDoc, addDoc, deleteDoc, serverTimestamp, where, onSnapshot } from 'firebase/firestore';
 import Modal from '../components/Modal';
 
 const ShieldCheck = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>;
@@ -9,6 +9,9 @@ const ClipboardList = ({ className }) => <svg className={className} xmlns="http:
 const FileBarChart = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-4"/><path d="M8 18v-2"/><path d="M16 18v-6"/></svg>;
 const Search = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>;
 const Map = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>;
+const CheckCircle = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>;
+const RefreshCw = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>;
+const Banknote = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>;
 
 const OfficerDashboard = () => {
   const { userData } = useAuth();
@@ -26,6 +29,7 @@ const OfficerDashboard = () => {
   const [tasks, setTasks] = useState([]);
   const [complaints, setComplaints] = useState([]);
   const [routes, setRoutes] = useState([]);
+  const [dues, setDues] = useState([]);
 
   // Form States
   const [taskTitle, setTaskTitle] = useState('');
@@ -38,6 +42,21 @@ const OfficerDashboard = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Taxes State
+  const [taxDriverId, setTaxDriverId] = useState('');
+  const [taxAmount, setTaxAmount] = useState('');
+  const [taxType, setTaxType] = useState('daily_welfare');
+
+  // Re-validation Module
+  const [revalSearch, setRevalSearch] = useState('');
+  const [revalResult, setRevalResult] = useState(null);
+  
+  // Ownership Transfer
+  const [ownerTransferTarget, setOwnerTransferTarget] = useState('');
+  const [newOwnerName, setNewOwnerName] = useState('');
+  const [newOwnerPhone, setNewOwnerPhone] = useState('');
+  const [newOwnerEmail, setNewOwnerEmail] = useState('');
+
   // Modal State
   const [modalConfig, setModalConfig] = useState({ isOpen: false });
 
@@ -47,6 +66,18 @@ const OfficerDashboard = () => {
     fetchTasks();
     fetchComplaints();
     fetchRoutes();
+
+    const unsubDues = onSnapshot(query(collection(db, 'dues')), (snap) => {
+      const data = [];
+      snap.forEach(doc => data.push({ id: doc.id, ...doc.data() }));
+      setDues(data.sort((a,b) => {
+        const timeA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return timeB - timeA;
+      }));
+    });
+
+    return () => unsubDues();
   }, []);
 
   const fetchVehicles = async () => {
@@ -63,6 +94,43 @@ const OfficerDashboard = () => {
     const data = [];
     snap.forEach(doc => data.push({ id: doc.id, ...doc.data() }));
     setDrivers(data);
+  };
+
+  const fetchDues = () => {}; // Replaced by onSnapshot in useEffect
+
+  const handleAssignTax = async (e) => {
+    e.preventDefault();
+    if (!taxDriverId || !taxAmount) return;
+
+    try {
+      const driver = drivers.find(u => u.id === taxDriverId);
+      const depositorName = driver?.name || 'Unknown Driver';
+      const recordedBy = userData?.name || userData?.email || 'Unknown Officer';
+      
+      await addDoc(collection(db, 'dues'), {
+        driver_id: taxDriverId,
+        depositor_name: depositorName,
+        recorded_by: recordedBy,
+        amount: Number(taxAmount),
+        tax_type: taxType,
+        status: 'assigned',
+        createdAt: serverTimestamp()
+      });
+      
+      setTaxDriverId('');
+      setTaxAmount('');
+      fetchDues();
+      setModalConfig({
+        isOpen: true,
+        title: 'Tax Assigned',
+        message: `₦${taxAmount} tax has been assigned to ${depositorName}.`,
+        type: 'info',
+        confirmText: 'OK',
+        onClose: () => setModalConfig({ isOpen: false })
+      });
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const fetchTasks = async () => {
@@ -119,6 +187,29 @@ const OfficerDashboard = () => {
     }
   };
 
+  const handleRenewLicense = async (id, currentExp) => {
+    try {
+      let newExp = new Date();
+      if (currentExp) {
+        const currDate = currentExp.toDate ? currentExp.toDate() : new Date(currentExp);
+        if (currDate > new Date()) {
+          newExp = currDate;
+        }
+      }
+      newExp.setFullYear(newExp.getFullYear() + 1);
+      await updateDoc(doc(db, 'vehicles', id), { expirationDate: newExp });
+      fetchVehicles();
+      setModalConfig({
+        isOpen: true,
+        title: 'License Renewed',
+        message: 'The vehicle license has been renewed for 1 year.',
+        type: 'info',
+        confirmText: 'OK',
+        onClose: () => setModalConfig({ isOpen: false })
+      });
+    } catch (err) { console.error(err); }
+  };
+
   const handleCreateTask = async (e) => {
     e.preventDefault();
     if (!selectedDriver) return;
@@ -152,6 +243,42 @@ const OfficerDashboard = () => {
     } catch (err) {
       console.error(err);
     }
+  };
+
+  const handleOwnershipTransfer = async (e) => {
+    e.preventDefault();
+    if (!ownerTransferTarget) return;
+    try {
+      const vehicleSnap = vehicles.find(v => v.id === ownerTransferTarget);
+      await updateDoc(doc(db, 'vehicles', ownerTransferTarget), {
+        driver_name: newOwnerName,
+        driver_phone: newOwnerPhone,
+        driver_email: newOwnerEmail
+      });
+      await addDoc(collection(db, 'ownership_transfers'), {
+        vehicle_id: ownerTransferTarget,
+        plate_number: vehicleSnap?.plate_number || 'N/A',
+        previous_owner: vehicleSnap?.driver_name || 'Unknown',
+        new_owner_name: newOwnerName,
+        new_owner_phone: newOwnerPhone,
+        new_owner_email: newOwnerEmail,
+        transferred_at: serverTimestamp(),
+        recorded_by: userData?.name || 'Officer'
+      });
+      fetchVehicles();
+      setOwnerTransferTarget('');
+      setNewOwnerName('');
+      setNewOwnerPhone('');
+      setNewOwnerEmail('');
+      setModalConfig({
+        isOpen: true,
+        title: 'Ownership Transferred',
+        message: 'Vehicle ownership has been successfully transferred and logged.',
+        type: 'info',
+        confirmText: 'OK',
+        onClose: () => setModalConfig({ isOpen: false })
+      });
+    } catch (err) { console.error(err); }
   };
 
   const handleCreateRoute = async (e) => {
@@ -193,6 +320,36 @@ const OfficerDashboard = () => {
     v.vehicle_type?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const handleSearchRevalidation = async (e) => {
+    e.preventDefault();
+    setRevalResult(null);
+    if (!revalSearch) return;
+
+    try {
+      const q = query(collection(db, 'vehicles'), where('licenseNo', '==', revalSearch));
+      const q2 = query(collection(db, 'vehicles'), where('plate_number', '==', revalSearch));
+      
+      const [snap1, snap2] = await Promise.all([getDocs(q), getDocs(q2)]);
+      
+      if (!snap1.empty) {
+        setRevalResult(snap1.docs[0].data());
+      } else if (!snap2.empty) {
+        setRevalResult(snap2.docs[0].data());
+      } else {
+        setModalConfig({
+          isOpen: true,
+          title: 'Not Found',
+          message: 'No vehicle found matching the provided License Number or Plate Number.',
+          type: 'error',
+          confirmText: 'OK',
+          onClose: () => setModalConfig({ isOpen: false })
+        });
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-900 transition-colors flex flex-col md:flex-row">
       
@@ -216,6 +373,30 @@ const OfficerDashboard = () => {
           </button>
           
           <button 
+            onClick={() => setActiveTab('revalidation')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'revalidation' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <CheckCircle className="h-5 w-5 mr-3" />
+            <span>Re-validation</span>
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('ownership')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'ownership' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <RefreshCw className="h-5 w-5 mr-3" />
+            <span>Change Ownership</span>
+          </button>
+          
+          <button 
             onClick={() => setActiveTab('routes')} 
             className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
               activeTab === 'routes' 
@@ -225,6 +406,18 @@ const OfficerDashboard = () => {
           >
             <Map className="h-5 w-5 mr-3" />
             <span>Routes</span>
+          </button>
+          
+          <button 
+            onClick={() => setActiveTab('taxes')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'taxes' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <Banknote className="h-5 w-5 mr-3" />
+            <span>Taxes & Dues</span>
           </button>
           
           <button 
@@ -258,12 +451,18 @@ const OfficerDashboard = () => {
         <div className="max-w-6xl mx-auto">
           
           <div className="mb-8">
+            <p className="text-primary-600 dark:text-primary-400 font-semibold mb-1">
+              Welcome, {userData?.name?.split(' ')[0] || 'Officer'}! 👋
+            </p>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
               {activeTab.replace('-', ' ')}
             </h1>
             <p className="text-gray-500 dark:text-gray-400 mt-1">
               {activeTab === 'approvals' && "Manage vehicle registrations and statuses."}
+              {activeTab === 'revalidation' && "Search and verify vehicle licenses by License No or Plate Number."}
+              {activeTab === 'ownership' && "Transfer vehicle registration rights to a new driver."}
               {activeTab === 'routes' && "Configure routes and pricing for the entire campus system."}
+              {activeTab === 'taxes' && "Log manual dues or taxes collected from drivers."}
               {activeTab === 'tasks' && "Dispatch drivers for inspections, maintenance, or events."}
               {activeTab === 'reports' && "Overview of system activity and complaints."}
             </p>
@@ -359,12 +558,15 @@ const OfficerDashboard = () => {
                             {vehicle.status || 'pending'}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-2">
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex justify-end gap-2 flex-wrap">
                           {vehicle.status !== 'approved' && (
                             <button onClick={() => handleVehicleAction(vehicle.id, 'approved')} className="text-green-600 dark:text-green-400 hover:text-green-900 dark:hover:text-green-300 px-3 py-1 bg-green-50 dark:bg-green-900/20 rounded-md transition-colors">Approve</button>
                           )}
                           {vehicle.status !== 'suspended' && (
                             <button onClick={() => handleVehicleAction(vehicle.id, 'suspended')} className="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300 px-3 py-1 bg-red-50 dark:bg-red-900/20 rounded-md transition-colors">Suspend</button>
+                          )}
+                          {vehicle.status === 'approved' && (
+                            <button onClick={() => handleRenewLicense(vehicle.id, vehicle.expirationDate)} className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 px-3 py-1 bg-blue-50 dark:bg-blue-900/20 rounded-md transition-colors whitespace-nowrap">Renew License</button>
                           )}
                         </td>
                       </tr>
@@ -372,6 +574,124 @@ const OfficerDashboard = () => {
                   </tbody>
                 </table>
               </div>
+            </div>
+          )}
+
+          {/* REVALIDATION TAB */}
+          {activeTab === 'revalidation' && (
+            <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6">Vehicle Re-validation</h3>
+              <form onSubmit={handleSearchRevalidation} className="max-w-2xl flex gap-4 mb-8">
+                <input 
+                  type="text" 
+                  value={revalSearch} 
+                  onChange={e => setRevalSearch(e.target.value)} 
+                  placeholder="Enter License No (PIN) or Plate Number" 
+                  className="flex-1 border border-gray-300 dark:border-slate-600 rounded-lg p-3 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 uppercase"
+                />
+                <button type="submit" className="bg-primary-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-primary-700 transition-colors">
+                  Search
+                </button>
+              </form>
+
+              {revalResult && (
+                <div className="border border-gray-200 dark:border-slate-700 rounded-xl p-6 bg-gray-50 dark:bg-slate-900 max-w-2xl animate-fade-in">
+                  <div className="flex justify-between items-start mb-6 pb-6 border-b border-gray-200 dark:border-slate-700">
+                    <div>
+                      <h4 className="text-2xl font-black text-gray-900 dark:text-white uppercase">{revalResult.plate_number}</h4>
+                      <p className="text-primary-600 dark:text-primary-400 font-bold mt-1 tracking-wider">{revalResult.licenseNo || 'NO PIN'}</p>
+                    </div>
+                    <span className={`px-4 py-2 inline-flex text-sm font-bold rounded-full uppercase
+                      ${revalResult.status === 'approved' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 
+                        revalResult.status === 'suspended' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' : 
+                        'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>
+                      {revalResult.status}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-y-4 text-sm">
+                    <div className="text-gray-500 dark:text-gray-400">Driver Name</div>
+                    <div className="font-bold text-gray-900 dark:text-white text-right">{revalResult.driver_name || 'N/A'}</div>
+
+                    <div className="text-gray-500 dark:text-gray-400">Driver Phone</div>
+                    <div className="font-bold text-gray-900 dark:text-white text-right">{revalResult.driver_phone || 'N/A'}</div>
+                    
+                    <div className="text-gray-500 dark:text-gray-400">Vehicle Type</div>
+                    <div className="font-bold text-gray-900 dark:text-white text-right">{revalResult.vehicle_type || 'N/A'}</div>
+
+                    <div className="text-gray-500 dark:text-gray-400">Vehicle Make</div>
+                    <div className="font-bold text-gray-900 dark:text-white text-right">{revalResult.vehicleMake || 'N/A'}</div>
+                    
+                    <div className="text-gray-500 dark:text-gray-400">Engine Number</div>
+                    <div className="font-bold text-gray-900 dark:text-white text-right uppercase">{revalResult.engineNo || 'N/A'}</div>
+
+                    <div className="text-gray-500 dark:text-gray-400">Chassis Number</div>
+                    <div className="font-bold text-gray-900 dark:text-white text-right uppercase">{revalResult.chassisNo || 'N/A'}</div>
+
+                    <div className="text-gray-500 dark:text-gray-400">Capacity</div>
+                    <div className="font-bold text-gray-900 dark:text-white text-right">{revalResult.capacity} Passengers</div>
+
+                    <div className="col-span-2 border-t border-gray-200 dark:border-slate-700 pt-4 mt-2">
+                      <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-3">Owner Information</p>
+                    </div>
+
+                    <div className="text-gray-500 dark:text-gray-400">Owner Name</div>
+                    <div className="font-bold text-gray-900 dark:text-white text-right">{revalResult.owner_name || 'N/A'}</div>
+
+                    <div className="text-gray-500 dark:text-gray-400">Owner Phone</div>
+                    <div className="font-bold text-gray-900 dark:text-white text-right">{revalResult.owner_phone || 'N/A'}</div>
+                    
+                    <div className="text-gray-500 dark:text-gray-400">Expiration Date</div>
+                    <div className={`font-bold text-right ${revalResult.expirationDate?.toDate() < new Date() ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'}`}>
+                      {revalResult.expirationDate?.toDate().toLocaleDateString() || 'N/A'}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* OWNERSHIP TAB */}
+          {activeTab === 'ownership' && (
+            <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Change of Ownership</h3>
+              <p className="text-gray-500 dark:text-gray-400 mb-6">Transfer the registration rights of a vehicle to a new driver.</p>
+              
+              <form onSubmit={handleOwnershipTransfer} className="max-w-xl space-y-5">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Select Registered Vehicle</label>
+                  <select 
+                    required 
+                    value={ownerTransferTarget} 
+                    onChange={e => setOwnerTransferTarget(e.target.value)} 
+                    className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-3 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  >
+                    <option value="">Select a vehicle...</option>
+                    {vehicles.filter(v => v.status === 'approved').map(v => (
+                      <option key={v.id} value={v.id}>{v.plate_number} ({v.vehicle_type}) - Current: {v.driver_name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="bg-gray-50 dark:bg-slate-900 p-5 rounded-xl border border-gray-200 dark:border-slate-700 space-y-4">
+                  <h4 className="font-bold text-gray-900 dark:text-white">New Owner Details</h4>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Full Name</label>
+                    <input type="text" required value={newOwnerName} onChange={e=>setNewOwnerName(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Phone Number</label>
+                    <input type="tel" required value={newOwnerPhone} onChange={e=>setNewOwnerPhone(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Email Address</label>
+                    <input type="email" required value={newOwnerEmail} onChange={e=>setNewOwnerEmail(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                  </div>
+                </div>
+
+                <button type="submit" className="w-full bg-primary-600 text-white font-bold py-3 rounded-lg hover:bg-primary-700 transition-colors">
+                  Transfer Ownership
+                </button>
+              </form>
             </div>
           )}
 
@@ -493,6 +813,89 @@ const OfficerDashboard = () => {
                       </div>
                     ))
                   )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAXES TAB */}
+          {activeTab === 'taxes' && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-1 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors h-fit sticky top-4">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Assign Tax/Due</h3>
+                <p className="text-gray-500 dark:text-gray-400 mb-6 text-sm">Assign dues to drivers. They will pay via their dashboard.</p>
+                <form onSubmit={handleAssignTax} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tax Type</label>
+                    <select 
+                      value={taxType}
+                      onChange={(e) => setTaxType(e.target.value)}
+                      className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-2 bg-white dark:bg-slate-900 text-gray-900 dark:text-white"
+                    >
+                      <option value="daily_welfare">Daily Welfare Dues</option>
+                      <option value="chairman_dues">Chairman Dues</option>
+                      <option value="dot_tax">DOT Transport Tax</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Driver</label>
+                    <select required value={taxDriverId} onChange={e=>setTaxDriverId(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-2 bg-white dark:bg-slate-900 text-gray-900 dark:text-white">
+                      <option value="">Select driver...</option>
+                      {drivers.map(d => (
+                        <option key={d.id} value={d.id}>{d.name || d.email?.split('@')[0]} ({d.email})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Amount (₦)</label>
+                    <input type="number" required min="1" value={taxAmount} onChange={e=>setTaxAmount(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-2 bg-white dark:bg-slate-900 text-gray-900 dark:text-white" placeholder="E.g. 500" />
+                  </div>
+                  <button type="submit" className="w-full bg-primary-600 text-white font-bold py-3 rounded-lg hover:bg-primary-700 transition-colors">
+                    Assign to Driver
+                  </button>
+                </form>
+              </div>
+              <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+                <div className="p-4 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
+                  <h3 className="font-bold text-gray-900 dark:text-white">Recent Payments</h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+                    <thead className="bg-gray-50 dark:bg-slate-900">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Driver</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Type</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                      {dues.length === 0 ? (
+                        <tr><td colSpan="5" className="px-6 py-8 text-center text-gray-500">No recent tax records.</td></tr>
+                      ) : dues.map(d => (
+                        <tr key={d.id} className="hover:bg-gray-50 dark:hover:bg-slate-700/50">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{d.createdAt ? d.createdAt.toDate().toLocaleDateString() : 'N/A'}</td>
+                          <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900 dark:text-white">{d.depositor_name}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-gray-600 dark:text-gray-300 capitalize">
+                            <span className="px-2 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400">
+                              {d.tax_type?.replace('_', ' ') || 'UNKNOWN'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className={`px-2 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider ${
+                              d.status === 'paid' 
+                                ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
+                                : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
+                            }`}>
+                              {d.status || 'PAID'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-right font-bold text-gray-900 dark:text-white">₦{d.amount}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>

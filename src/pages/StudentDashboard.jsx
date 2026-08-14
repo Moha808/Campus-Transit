@@ -366,6 +366,9 @@ const StudentDashboard = () => {
           
           <div className="mb-8 flex items-center justify-between">
             <div>
+              <p className="text-primary-600 dark:text-primary-400 font-semibold mb-1">
+                Welcome, {userData?.name?.split(' ')[0] || 'Student'}! 👋
+              </p>
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
                 {activeTab.replace('-', ' ')}
               </h1>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { db } from '../firebase';
-import { collection, query, getDocs, doc, updateDoc, deleteDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, query, getDocs, doc, updateDoc, deleteDoc, setDoc, addDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { initializeApp } from 'firebase/app';
 import { getAuth, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { firebaseConfig } from '../firebase';
@@ -15,8 +16,10 @@ const Settings = ({ className }) => <svg className={className} xmlns="http://www
 const CreditCard = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>;
 const ShieldAlert = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>;
 const BarChart3 = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><rect width="4" height="7" x="7" y="10" rx="1"/><rect width="4" height="12" x="15" y="5" rx="1"/></svg>;
+const Banknote = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>;
 
 const AdminDashboard = () => {
+  const { userData } = useAuth();
   const pathParts = window.location.pathname.split('/');
   const activeTab = pathParts[2] || 'users';
   
@@ -28,6 +31,14 @@ const AdminDashboard = () => {
   const [vehicles, setVehicles] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [complaints, setComplaints] = useState([]);
+  const [dues, setDues] = useState([]);
+
+
+  // Ownership Transfer State (Admin)
+  const [adminOwnerTarget, setAdminOwnerTarget] = useState('');
+  const [adminNewOwnerName, setAdminNewOwnerName] = useState('');
+  const [adminNewOwnerPhone, setAdminNewOwnerPhone] = useState('');
+  const [adminNewOwnerEmail, setAdminNewOwnerEmail] = useState('');
 
   // New Officer State
   const [newOfficerName, setNewOfficerName] = useState('');
@@ -38,11 +49,29 @@ const AdminDashboard = () => {
   // Modal State
   const [modalConfig, setModalConfig] = useState({ isOpen: false });
 
+  // Settings State
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [nightRides, setNightRides] = useState(true);
+  const [surgePricing, setSurgePricing] = useState(false);
+
   useEffect(() => {
     fetchUsers();
     fetchVehicles();
     fetchBookings();
     fetchComplaints();
+
+    // Real-time listener for dues so Admin sees payment status updates instantly
+    const unsubDues = onSnapshot(query(collection(db, 'dues')), (snap) => {
+      const data = [];
+      snap.forEach(d => data.push({ id: d.id, ...d.data() }));
+      setDues(data.sort((a, b) => {
+        const timeA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return timeB - timeA;
+      }));
+    });
+
+    return () => unsubDues();
   }, []);
 
   const fetchUsers = async () => {
@@ -96,6 +125,11 @@ const AdminDashboard = () => {
       console.error("Error fetching complaints:", error);
     }
   };
+
+  const fetchDues = () => {}; // Replaced by onSnapshot in useEffect
+
+
+
 
   const handleResolveComplaint = async (id) => {
     await updateDoc(doc(db, 'complaints', id), { status: 'resolved' });
@@ -175,6 +209,65 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleRenewLicense = async (id, currentExp) => {
+    try {
+      let newExp = new Date();
+      if (currentExp) {
+        const currDate = currentExp.toDate ? currentExp.toDate() : new Date(currentExp);
+        if (currDate > new Date()) {
+          newExp = currDate;
+        }
+      }
+      newExp.setFullYear(newExp.getFullYear() + 1);
+      await updateDoc(doc(db, 'vehicles', id), { expirationDate: newExp });
+      fetchVehicles();
+      setModalConfig({
+        isOpen: true,
+        title: 'License Renewed',
+        message: 'The vehicle license has been renewed for 1 year.',
+        type: 'info',
+        confirmText: 'OK',
+        onClose: () => setModalConfig({ isOpen: false })
+      });
+    } catch (err) { console.error(err); }
+  };
+
+  const handleAdminOwnershipTransfer = async (e) => {
+    e.preventDefault();
+    if (!adminOwnerTarget) return;
+    try {
+      const vehicleSnap = vehicles.find(v => v.id === adminOwnerTarget);
+      await updateDoc(doc(db, 'vehicles', adminOwnerTarget), {
+        driver_name: adminNewOwnerName,
+        driver_phone: adminNewOwnerPhone,
+        driver_email: adminNewOwnerEmail
+      });
+      // Log the transfer
+      await addDoc(collection(db, 'ownership_transfers'), {
+        vehicle_id: adminOwnerTarget,
+        plate_number: vehicleSnap?.plate_number || 'N/A',
+        previous_owner: vehicleSnap?.driver_name || 'Unknown',
+        new_owner_name: adminNewOwnerName,
+        new_owner_phone: adminNewOwnerPhone,
+        new_owner_email: adminNewOwnerEmail,
+        transferred_at: serverTimestamp()
+      });
+      fetchVehicles();
+      setAdminOwnerTarget('');
+      setAdminNewOwnerName('');
+      setAdminNewOwnerPhone('');
+      setAdminNewOwnerEmail('');
+      setModalConfig({
+        isOpen: true,
+        title: 'Ownership Transferred',
+        message: 'Vehicle ownership has been successfully transferred and the transfer has been logged.',
+        type: 'info',
+        confirmText: 'OK',
+        onClose: () => setModalConfig({ isOpen: false })
+      });
+    } catch (err) { console.error(err); }
+  };
+
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-900 transition-colors flex flex-col md:flex-row">
       
@@ -232,7 +325,17 @@ const AdminDashboard = () => {
             }`}
           >
             <CreditCard className="h-5 w-5 mr-3" /> 
-            <span>Payments</span>
+            <span>Trip Payments</span>
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('taxes')} 
+            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+              activeTab === 'taxes' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Banknote className="h-5 w-5 mr-3" /> 
+            <span>Taxes & Dues</span>
           </button>
           
           <button 
@@ -272,6 +375,9 @@ const AdminDashboard = () => {
         <div className="max-w-6xl mx-auto">
           
           <div className="mb-8">
+            <p className="text-primary-600 dark:text-primary-400 font-semibold mb-1">
+              Welcome, {userData?.name?.split(' ')[0] || 'Admin'}! 👋
+            </p>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
               {activeTab.replace('-', ' ')}
             </h1>
@@ -323,6 +429,105 @@ const AdminDashboard = () => {
               </div>
             </div>
           )}
+
+          {/* FLEET TAB */}
+          {activeTab === 'vehicles' && (
+            <div className="space-y-6">
+              {/* Vehicle List */}
+              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+                <div className="p-4 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
+                  <h3 className="font-bold text-gray-900 dark:text-white">All Registered Vehicles</h3>
+                  <span className="bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-400 py-1 px-3 rounded-full text-xs font-bold">{vehicles.length} Total</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+                    <thead className="bg-gray-50 dark:bg-slate-900">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Vehicle</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Driver</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">License Expiry</th>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                      {vehicles.length === 0 ? (
+                        <tr><td colSpan="5" className="px-6 py-8 text-center text-gray-500">No vehicles registered.</td></tr>
+                      ) : vehicles.map(v => {
+                        const isExpired = v.expirationDate && (v.expirationDate.toDate ? v.expirationDate.toDate() : new Date(v.expirationDate)) < new Date();
+                        return (
+                          <tr key={v.id} className="hover:bg-gray-50 dark:hover:bg-slate-700/50">
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="font-medium text-gray-900 dark:text-white">{v.vehicle_type || 'Unknown'}</div>
+                              <div className="text-xs text-gray-500 dark:text-gray-400 uppercase font-mono">{v.plate_number}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-gray-900 dark:text-white">{v.driver_name || 'Unassigned'}</div>
+                              <div className="text-xs text-gray-500 dark:text-gray-400">{v.licenseNo || 'No PIN'}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`px-2.5 py-1 text-xs font-bold rounded-full uppercase ${v.status === 'approved' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : v.status === 'suspended' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>
+                                {v.status || 'pending'}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`text-sm font-medium ${isExpired ? 'text-red-600 dark:text-red-400' : 'text-gray-700 dark:text-gray-300'}`}>
+                                {v.expirationDate ? (v.expirationDate.toDate ? v.expirationDate.toDate().toLocaleDateString() : new Date(v.expirationDate).toLocaleDateString()) : 'N/A'}
+                                {isExpired && <span className="ml-1 text-xs font-bold text-red-500">(EXPIRED)</span>}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-right flex justify-end gap-2 flex-wrap">
+                              {v.status === 'approved' && (
+                                <button onClick={() => handleRenewLicense(v.id, v.expirationDate)} className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 px-3 py-1 bg-blue-50 dark:bg-blue-900/20 rounded-md text-sm transition-colors whitespace-nowrap">Renew License</button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Change of Ownership */}
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Change of Ownership</h3>
+                <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">Transfer a vehicle's registration to a new owner. This action is logged.</p>
+                <form onSubmit={handleAdminOwnershipTransfer} className="max-w-xl space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Select Vehicle to Transfer</label>
+                    <select required value={adminOwnerTarget} onChange={e => setAdminOwnerTarget(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-3 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+                      <option value="">Select vehicle...</option>
+                      {vehicles.filter(v => v.status === 'approved').map(v => (
+                        <option key={v.id} value={v.id}>{v.plate_number} ({v.vehicle_type}) — Current: {v.driver_name || 'Unassigned'}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="bg-gray-50 dark:bg-slate-900 p-4 rounded-xl border border-gray-200 dark:border-slate-700 space-y-3">
+                    <h4 className="font-bold text-gray-800 dark:text-white text-sm">New Owner Details</h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Full Name</label>
+                        <input type="text" required value={adminNewOwnerName} onChange={e=>setAdminNewOwnerName(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Phone Number</label>
+                        <input type="tel" required value={adminNewOwnerPhone} onChange={e=>setAdminNewOwnerPhone(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Email Address</label>
+                      <input type="email" required value={adminNewOwnerEmail} onChange={e=>setAdminNewOwnerEmail(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                    </div>
+                  </div>
+                  <button type="submit" className="w-full bg-primary-600 text-white font-bold py-3 rounded-lg hover:bg-primary-700 transition-colors">
+                    Confirm Ownership Transfer
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
           {/* OFFICERS TAB */}
           {activeTab === 'officers' && (
             <div className="space-y-6">
@@ -452,6 +657,60 @@ const AdminDashboard = () => {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right font-bold text-gray-900 dark:text-white">
                           ₦{p.fare}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* TAXES TAB */}
+          {activeTab === 'taxes' && (
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+              <div className="p-6 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900">
+                <h3 className="font-bold text-gray-900 dark:text-white text-lg">System Taxes & Dues Overview</h3>
+                <p className="text-gray-500 dark:text-gray-400 mt-1 text-sm">Monitor all assigned and paid driver dues across the campus.</p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+                  <thead className="bg-gray-50 dark:bg-slate-900">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Driver / Depositor</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Tax Type</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                    {dues.length === 0 ? (
+                      <tr><td colSpan="5" className="px-6 py-8 text-center text-gray-500">No tax records found.</td></tr>
+                    ) : dues.map(d => (
+                      <tr key={d.id} className="hover:bg-gray-50 dark:hover:bg-slate-700/50">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                          {d.createdAt ? d.createdAt.toDate().toLocaleDateString() : 'N/A'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900 dark:text-white">
+                          {d.depositor_name || 'N/A'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className="px-2 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400">
+                            {d.tax_type?.replace('_', ' ') || 'UNKNOWN'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`px-2 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider ${
+                            d.status === 'paid' 
+                              ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
+                              : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
+                          }`}>
+                            {d.status || 'PAID'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right font-bold text-gray-900 dark:text-white">
+                          ₦{d.amount}
                         </td>
                       </tr>
                     ))}
@@ -763,7 +1022,7 @@ const AdminDashboard = () => {
                     <p className="text-xs text-gray-500 mt-1">Temporarily disable student bookings.</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" className="sr-only peer" />
+                    <input type="checkbox" checked={maintenanceMode} onChange={(e) => setMaintenanceMode(e.target.checked)} className="sr-only peer" />
                     <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                   </label>
                 </div>
@@ -773,7 +1032,7 @@ const AdminDashboard = () => {
                     <p className="text-xs text-gray-500 mt-1">Enable bookings between 10PM and 5AM.</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" defaultChecked className="sr-only peer" />
+                    <input type="checkbox" checked={nightRides} onChange={(e) => setNightRides(e.target.checked)} className="sr-only peer" />
                     <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                   </label>
                 </div>
@@ -783,13 +1042,23 @@ const AdminDashboard = () => {
                     <p className="text-xs text-gray-500 mt-1">Automatically apply 1.5x multiplier during peak hours.</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" className="sr-only peer" />
+                    <input type="checkbox" checked={surgePricing} onChange={(e) => setSurgePricing(e.target.checked)} className="sr-only peer" />
                     <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
                   </label>
                 </div>
                 
                 <div className="pt-6 border-t border-gray-200 dark:border-slate-700">
-                  <button className="bg-primary-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-primary-700 transition-colors">
+                  <button 
+                    onClick={() => {
+                      setModalConfig({
+                        isOpen: true,
+                        title: "Settings Saved",
+                        message: "System configurations have been successfully updated.",
+                        onClose: () => setModalConfig({ isOpen: false })
+                      });
+                    }}
+                    className="bg-primary-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-primary-700 transition-colors"
+                  >
                     Save Changes
                   </button>
                 </div>

@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { db } from '../firebase';
 import { collection, query, getDocs, doc, getDoc, updateDoc, setDoc, where, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import Modal from '../components/Modal';
+import MonnifyMock from '../components/MonnifyMock';
 
 const LayoutDashboard = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>;
 const Car = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>;
@@ -12,6 +13,7 @@ const CheckSquare = ({ className }) => <svg className={className} xmlns="http://
 const FileText = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>;
 const UserCircle = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>;
 const Bell = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>;
+const Banknote = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>;
 
 const DriverDashboard = () => {
   const { userData, currentUser } = useAuth();
@@ -28,6 +30,11 @@ const DriverDashboard = () => {
   const [tasks, setTasks] = useState([]);
   const [trips, setTrips] = useState([]); // Bookings assigned to this driver
   const [routes, setRoutes] = useState([]); // System routes
+  const [dues, setDues] = useState([]); // Assigned dues
+
+  // Payment State
+  const [isMonnifyOpen, setIsMonnifyOpen] = useState(false);
+  const [paymentData, setPaymentData] = useState(null);
 
   // Vehicle Form State
   const [vehicleMake, setVehicleMake] = useState('');
@@ -69,9 +76,17 @@ const DriverDashboard = () => {
       updateTrips();
     });
 
+    const qDues = query(collection(db, 'dues'), where('driver_id', '==', currentUser.uid));
+    const unsubDues = onSnapshot(qDues, (snap) => {
+      const data = [];
+      snap.forEach(doc => data.push({ id: doc.id, ...doc.data() }));
+      setDues(data.sort((a,b) => (b.createdAt?.toMillis ? b.createdAt.toMillis() : 0) - (a.createdAt?.toMillis ? a.createdAt.toMillis() : 0)));
+    });
+
     return () => {
       unsubAssigned();
       unsubPending();
+      unsubDues();
     };
   }, [currentUser]);
 
@@ -135,6 +150,35 @@ const DriverDashboard = () => {
     }
   };
 
+  const handlePaymentClick = (due) => {
+    setPaymentData({ id: due.id, fare: due.amount });
+    setIsMonnifyOpen(true);
+  };
+
+  const handleMonnifySuccess = async (reference) => {
+    if (!paymentData) return;
+    try {
+      const updatePayload = {
+        status: 'paid',
+        payment_method: 'monnify',
+        paidAt: serverTimestamp(),
+      };
+      if (reference) updatePayload.reference = reference;
+
+      await updateDoc(doc(db, 'dues', paymentData.id), updatePayload);
+      setModalConfig({
+        isOpen: true,
+        title: 'Payment Successful',
+        message: 'Your tax/due payment was successful and has been recorded.',
+        type: 'info',
+        confirmText: 'Done',
+        onClose: () => setModalConfig({ isOpen: false })
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const handleTripAction = async (id, newStatus, currentStatus) => {
     try {
       const updateData = { status: newStatus };
@@ -165,12 +209,19 @@ const DriverDashboard = () => {
     e.preventDefault();
     setIsRegisteringVehicle(true);
     try {
+      const generatedLicenseNo = `NAU-${Math.floor(100000 + Math.random() * 900000)}`;
+      const expireDate = new Date();
+      expireDate.setFullYear(expireDate.getFullYear() + 1);
+
       await setDoc(doc(db, 'vehicles', currentUser.uid), {
         driver_id: currentUser.uid,
+        driver_name: userData?.name || 'Unknown Driver',
         vehicle_type: vehicleMake,
         plate_number: plateNumber,
         capacity: parseInt(capacity),
         status: 'pending',
+        licenseNo: generatedLicenseNo,
+        expirationDate: expireDate,
         createdAt: serverTimestamp()
       });
       fetchVehicle();
@@ -258,6 +309,26 @@ const DriverDashboard = () => {
           </button>
 
           <button 
+            onClick={() => setActiveTab('dues')} 
+            className={`flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg transition-colors relative ${
+              activeTab === 'dues' 
+                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
+                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <div className="flex items-center">
+              <Banknote className="h-5 w-5 mr-3" />
+              <span>Taxes & Dues</span>
+            </div>
+            {dues.filter(d => d.status !== 'paid').length > 0 && (
+              <span className="bg-yellow-500 text-white text-xs px-2 py-0.5 rounded-full font-bold ml-2">
+                {dues.filter(d => d.status !== 'paid').length}
+              </span>
+            )}
+          </button>
+
+
+          <button 
             onClick={() => setActiveTab('profile')} 
             className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
               activeTab === 'profile' 
@@ -277,6 +348,9 @@ const DriverDashboard = () => {
           
           <div className="mb-8 flex items-center justify-between">
             <div>
+              <p className="text-primary-600 dark:text-primary-400 font-semibold mb-1">
+                Welcome, {userData?.name?.split(' ')[0] || 'Driver'}! 👋
+              </p>
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
                 {activeTab === 'vehicles' ? 'Vehicle Management' : activeTab.replace('-', ' ')}
               </h1>
@@ -426,6 +500,66 @@ const DriverDashboard = () => {
                       {vehicle.status}
                     </span>
                   </div>
+                  {vehicle.licenseNo && (
+                    <>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-500 dark:text-gray-400">Vehicle Identification Number (PIN)</label>
+                        <p className="mt-1 text-lg font-bold text-primary-600 dark:text-primary-400">{vehicle.licenseNo}</p>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-500 dark:text-gray-400">Expiration Date</label>
+                        <p className={`mt-1 text-lg font-medium ${vehicle.expirationDate?.toDate() < new Date() ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'}`}>
+                          {vehicle.expirationDate?.toDate().toLocaleDateString() || 'N/A'}
+                          {vehicle.expirationDate?.toDate() < new Date() && ' (Expired)'}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                  {vehicle.status === 'approved' && vehicle.licenseNo && (
+                    <div className="md:col-span-2 mt-4 pt-6 border-t border-gray-100 dark:border-slate-700">
+                      <button 
+                        onClick={() => window.print()}
+                        className="bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-colors flex items-center print:hidden"
+                      >
+                        <FileText className="mr-2 h-5 w-5" />
+                        Print Vehicle Chart / License
+                      </button>
+                      
+                      {/* Printable License Chart (Hidden on screen, visible on print) */}
+                      <div className="hidden print:block fixed inset-0 bg-white z-50 p-10">
+                        <div className="border-4 border-double border-gray-900 p-8 rounded-xl max-w-2xl mx-auto mt-20">
+                          <div className="text-center mb-8 border-b-2 border-gray-900 pb-4">
+                            <h1 className="text-4xl font-black uppercase tracking-widest text-gray-900">Campus Transit</h1>
+                            <h2 className="text-2xl font-bold uppercase mt-2 text-gray-700">Commercial Vehicle License Chart</h2>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 gap-y-6 text-lg text-black">
+                            <div className="font-bold text-gray-600 uppercase text-sm">Driver Name</div>
+                            <div className="font-bold border-b border-gray-400">{vehicle.driver_name || 'N/A'}</div>
+                            
+                            <div className="font-bold text-gray-600 uppercase text-sm">Unique Identification No (PIN)</div>
+                            <div className="font-bold border-b border-gray-400 text-2xl">{vehicle.licenseNo}</div>
+                            
+                            <div className="font-bold text-gray-600 uppercase text-sm">Vehicle Make & Model</div>
+                            <div className="font-bold border-b border-gray-400">{vehicle.vehicle_type}</div>
+                            
+                            <div className="font-bold text-gray-600 uppercase text-sm">License Plate Number</div>
+                            <div className="font-bold border-b border-gray-400">{vehicle.plate_number}</div>
+                            
+                            <div className="font-bold text-gray-600 uppercase text-sm">Capacity</div>
+                            <div className="font-bold border-b border-gray-400">{vehicle.capacity} Passengers</div>
+                            
+                            <div className="font-bold text-gray-600 uppercase text-sm">Valid Until</div>
+                            <div className="font-bold border-b border-gray-400">{vehicle.expirationDate?.toDate().toLocaleDateString() || 'N/A'}</div>
+                          </div>
+                          
+                          <div className="mt-12 text-center text-sm font-bold text-gray-500 uppercase">
+                            Authorized by the Directorate of Transport
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="max-w-md mt-4">
@@ -483,6 +617,52 @@ const DriverDashboard = () => {
             </div>
           )}
 
+          {/* DUES TAB */}
+          {activeTab === 'dues' && (
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+              <div className="p-4 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
+                <h3 className="font-bold text-gray-900 dark:text-white">Taxes & Dues</h3>
+              </div>
+              <div className="p-6">
+                <p className="text-gray-500 dark:text-gray-400 mb-6 text-sm">View and settle your outstanding transport dues assigned by the Transport Officer.</p>
+                
+                <div className="space-y-4">
+                  {dues.length === 0 ? (
+                    <div className="p-8 text-center bg-gray-50 dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400">
+                      You have no assigned taxes or dues.
+                    </div>
+                  ) : (
+                    dues.map(due => (
+                      <div key={due.id} className="bg-gray-50 dark:bg-slate-900 p-5 rounded-xl border border-gray-200 dark:border-slate-700 hover:border-primary-500 transition-colors flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${due.status === 'paid' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>
+                              {due.status || 'UNPAID'}
+                            </span>
+                            <span className="text-xs text-gray-500">{due.createdAt ? due.createdAt.toDate().toLocaleDateString() : 'N/A'}</span>
+                          </div>
+                          <h4 className="font-bold text-gray-900 dark:text-white capitalize text-lg">{due.tax_type?.replace('_', ' ')}</h4>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Assigned by: {due.recorded_by}</p>
+                        </div>
+                        <div className="flex flex-col items-end w-full md:w-auto">
+                          <p className="text-xl font-bold text-gray-900 dark:text-white mb-3">₦{due.amount}</p>
+                          {due.status !== 'paid' && (
+                            <button 
+                              onClick={() => handlePaymentClick(due)}
+                              className="w-full md:w-auto bg-[#0C1226] text-white px-5 py-2.5 rounded-lg text-sm font-bold hover:bg-black transition-colors"
+                            >
+                              Pay with Monnify
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* PROFILE TAB */}
           {activeTab === 'profile' && (
             <div className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
@@ -525,6 +705,13 @@ const DriverDashboard = () => {
       </main>
 
       <Modal {...modalConfig} />
+      <MonnifyMock 
+        isOpen={isMonnifyOpen}
+        onClose={() => setIsMonnifyOpen(false)}
+        onSuccess={handleMonnifySuccess}
+        amount={paymentData?.fare || 0}
+        email={userData?.email || 'driver@campus.edu'}
+      />
     </div>
   );
 };

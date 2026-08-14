@@ -1,14 +1,122 @@
+import { useState } from 'react';
 import { Link } from '../components/Link';
+import { db } from '../firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import Modal from '../components/Modal';
 
 const ArrowRight = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>;
 const ShieldCheck = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>;
 const Clock = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>;
 const MapPin = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>;
 
+const MessageSquare = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>;
+
 const LandingPage = () => {
+  const [showComplaintModal, setShowComplaintModal] = useState(false);
+  const [complaintData, setComplaintData] = useState({
+    fullname: '', phone: '', email: '', subject: '', message: ''
+  });
+  const [modalConfig, setModalConfig] = useState({ isOpen: false });
+
+  const handleComplaintSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await addDoc(collection(db, 'complaints'), {
+        ...complaintData,
+        status: 'pending',
+        createdAt: serverTimestamp()
+      });
+      setShowComplaintModal(false);
+      setComplaintData({ fullname: '', phone: '', email: '', subject: '', message: '' });
+      setModalConfig({
+        isOpen: true,
+        title: 'Success',
+        message: 'Your complaint/suggestion has been submitted successfully.',
+        type: 'info',
+        confirmText: 'OK',
+        onClose: () => setModalConfig({ isOpen: false })
+      });
+    } catch (error) {
+      console.error("Error adding document: ", error);
+    }
+  };
+
   return (
-    <div className="bg-white dark:bg-slate-900 transition-colors duration-300">
+    <div className="bg-white dark:bg-slate-900 transition-colors duration-300 relative">
       
+      <Modal 
+        isOpen={modalConfig.isOpen}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        type={modalConfig.type}
+        confirmText={modalConfig.confirmText}
+        onConfirm={() => {
+          if (modalConfig.onClose) modalConfig.onClose();
+        }}
+        onClose={() => {
+          if (modalConfig.onClose) modalConfig.onClose();
+        }}
+      />
+
+      {/* Floating Complaint Button */}
+      <button 
+        onClick={() => setShowComplaintModal(true)}
+        className="fixed bottom-8 right-8 z-50 bg-primary-600 hover:bg-primary-500 text-white rounded-full p-4 shadow-2xl hover:-translate-y-1 transition-transform group flex items-center gap-2"
+      >
+        <MessageSquare className="h-6 w-6" />
+        <span className="hidden group-hover:block font-bold pr-2">Make a Complaint</span>
+      </button>
+
+      {/* Complaint Modal */}
+      {showComplaintModal && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-fade-in-up">
+            <div className="p-6 border-b border-gray-100 dark:border-slate-700 flex justify-between items-center bg-gray-50 dark:bg-slate-900">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white">Suggestions / Complaints</h3>
+              <button onClick={() => setShowComplaintModal(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+            <div className="p-6">
+              <form onSubmit={handleComplaintSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Your Fullname</label>
+                  <input required type="text" value={complaintData.fullname} onChange={e=>setComplaintData({...complaintData, fullname: e.target.value})} className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-2.5 bg-white dark:bg-slate-900 text-gray-900 dark:text-white" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</label>
+                    <input type="text" value={complaintData.phone} onChange={e=>setComplaintData({...complaintData, phone: e.target.value})} className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-2.5 bg-white dark:bg-slate-900 text-gray-900 dark:text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+                    <input type="email" value={complaintData.email} onChange={e=>setComplaintData({...complaintData, email: e.target.value})} className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-2.5 bg-white dark:bg-slate-900 text-gray-900 dark:text-white" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Mail Subject</label>
+                  <select required value={complaintData.subject} onChange={e=>setComplaintData({...complaintData, subject: e.target.value})} className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-2.5 bg-white dark:bg-slate-900 text-gray-900 dark:text-white">
+                    <option value="">Please Select Option</option>
+                    <option value="Questions">Questions</option>
+                    <option value="Complaint">Complaint</option>
+                    <option value="Feedback">Feedback</option>
+                    <option value="Suggestions">Suggestions</option>
+                    <option value="Business Proposal">Business Proposal</option>
+                    <option value="Others">Others</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Mail Message</label>
+                  <textarea required rows="4" value={complaintData.message} onChange={e=>setComplaintData({...complaintData, message: e.target.value})} className="w-full border border-gray-300 dark:border-slate-600 rounded-lg p-2.5 bg-white dark:bg-slate-900 text-gray-900 dark:text-white"></textarea>
+                </div>
+                <button type="submit" className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-lg transition-colors">
+                  Submit
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Restructured Hero Section */}
       <section className="relative overflow-hidden pt-20 pb-24 lg:pt-32 lg:pb-32">
         {/* Modern Background Effects */}

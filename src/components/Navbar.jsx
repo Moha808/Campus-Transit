@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
-import Modal from './Modal';
+import { useNotifications } from '../hooks/useNotifications';
 
 const BusFront = ({ className }) => (
   <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -53,6 +53,7 @@ const Navbar = ({ currentPath = window.location.pathname }) => {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const { currentUser, userData } = useAuth();
   const { isDarkMode, toggleTheme } = useTheme();
+  const notifications = useNotifications(currentUser, userData);
 
   const handleSignOut = async () => {
     await signOut(auth);
@@ -72,7 +73,7 @@ const Navbar = ({ currentPath = window.location.pathname }) => {
   };
 
   const renderDashboardMenu = () => {
-    if (currentPath.startsWith('/student')) {
+    if (userData?.role === 'student') {
       return (
         <>
           <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase tracking-wider dark:text-gray-500">Student Menu</div>
@@ -112,7 +113,7 @@ const Navbar = ({ currentPath = window.location.pathname }) => {
         </>
       );
     }
-    if (currentPath.startsWith('/driver')) {
+    if (userData?.role === 'driver') {
       return (
         <>
           <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase tracking-wider dark:text-gray-500">Driver Menu</div>
@@ -149,6 +150,14 @@ const Navbar = ({ currentPath = window.location.pathname }) => {
             Routes & Schedule
           </Link>
           <Link 
+            to="/driver/dues" 
+            onClick={() => setIsOpen(false)} 
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${currentPath === '/driver/dues' ? 'bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800'}`}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+            Taxes & Dues
+          </Link>
+          <Link 
             to="/driver/profile" 
             onClick={() => setIsOpen(false)} 
             className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${currentPath === '/driver/profile' ? 'bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800'}`}
@@ -160,7 +169,7 @@ const Navbar = ({ currentPath = window.location.pathname }) => {
         </>
       );
     }
-    if (currentPath.startsWith('/officer')) {
+    if (userData?.role === 'officer') {
       return (
         <>
           <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase tracking-wider dark:text-gray-500">Officer Menu</div>
@@ -196,11 +205,19 @@ const Navbar = ({ currentPath = window.location.pathname }) => {
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-4"/><path d="M8 18v-2"/><path d="M16 18v-6"/></svg>
             Reports & Issues
           </Link>
+          <Link 
+            to="/officer/taxes" 
+            onClick={() => setIsOpen(false)} 
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${currentPath === '/officer/taxes' ? 'bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800'}`}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+            Taxes & Dues
+          </Link>
           <div className="border-t border-gray-100 dark:border-slate-800 my-2"></div>
         </>
       );
     }
-    if (currentPath.startsWith('/admin')) {
+    if (userData?.role === 'admin') {
       return (
         <>
           <div className="px-4 py-2 text-xs font-bold text-gray-400 uppercase tracking-wider dark:text-gray-500">Admin Menu</div>
@@ -235,6 +252,14 @@ const Navbar = ({ currentPath = window.location.pathname }) => {
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
             Payments Log
+          </Link>
+          <Link 
+            to="/admin/taxes" 
+            onClick={() => setIsOpen(false)} 
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${currentPath === '/admin/taxes' ? 'bg-primary-50 text-primary-600 dark:bg-primary-900/20 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800'}`}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+            Taxes & Dues
           </Link>
           <Link 
             to="/admin/complaints" 
@@ -367,13 +392,53 @@ const Navbar = ({ currentPath = window.location.pathname }) => {
                   {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
                 </button>
 
-                <button 
-                  onClick={() => setIsNotificationsOpen(true)}
-                  className="p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 relative rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors ml-2"
-                >
-                  <Bell className="h-5 w-5" />
-                  <span className="absolute top-1.5 right-1.5 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-slate-900"></span>
-                </button>
+                <div className="relative">
+                  <button 
+                    onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+                    className="p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 relative rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors ml-2"
+                  >
+                    <Bell className="h-5 w-5" />
+                    {notifications.length > 0 && (
+                      <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-900">
+                        {notifications.length > 9 ? '9+' : notifications.length}
+                      </span>
+                    )}
+                  </button>
+
+                  {isNotificationsOpen && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setIsNotificationsOpen(false)}></div>
+                      <div className="absolute right-0 top-12 mt-2 w-80 bg-white dark:bg-slate-800 rounded-xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-gray-100 dark:border-slate-700 z-50 overflow-hidden transform origin-top-right transition-all">
+                        <div className="px-4 py-3 border-b border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50 flex justify-between items-center">
+                          <h3 className="font-bold text-gray-900 dark:text-white">Notifications</h3>
+                          <span className="text-xs bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-400 px-2 py-1 rounded-full font-bold">{notifications.length} New</span>
+                        </div>
+                        <div className="max-h-[300px] overflow-y-auto">
+                          {notifications.length === 0 ? (
+                            <div className="p-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                              You're all caught up!
+                            </div>
+                          ) : (
+                            notifications.map(notif => (
+                              <Link 
+                                key={notif.id}
+                                to={notif.link}
+                                onClick={() => setIsNotificationsOpen(false)}
+                                className="flex flex-col gap-1 p-4 border-b border-gray-50 dark:border-slate-700/50 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                              >
+                                <div className="flex justify-between items-start">
+                                  <span className="text-sm font-bold text-gray-900 dark:text-white">{notif.title}</span>
+                                  <span className="text-[10px] text-gray-400">{new Date(notif.timestamp).toLocaleDateString()}</span>
+                                </div>
+                                <span className="text-sm text-gray-600 dark:text-gray-400">{notif.message}</span>
+                              </Link>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
                 
                 <div className="border-l border-gray-300 dark:border-slate-700 h-6 mx-2"></div>
                 
@@ -410,14 +475,6 @@ const Navbar = ({ currentPath = window.location.pathname }) => {
           <NavbarContent />
         </div>
       )}
-      <Modal 
-        isOpen={isNotificationsOpen} 
-        onClose={() => setIsNotificationsOpen(false)} 
-        title="Notifications Center" 
-        message="You currently have no new system alerts. Please check your dashboard for specific role-based notifications." 
-        type="info" 
-        cancelText="Got it"
-      />
     </nav>
   );
 };
