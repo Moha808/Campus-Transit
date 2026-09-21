@@ -269,7 +269,7 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-900 transition-colors flex flex-col md:flex-row">
+    <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-950 transition-colors flex flex-col md:flex-row">
       
       {/* Sidebar Navigation - Hidden on Mobile */}
       <aside className="hidden md:block w-64 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 flex flex-col transition-colors duration-300">
@@ -280,9 +280,8 @@ const AdminDashboard = () => {
         <nav className="flex-1 p-4 flex flex-col gap-2">
           <button 
             onClick={() => setActiveTab('users')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'users' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
-            }`}
+            className={`nav-item ${
+              activeTab === 'users' ? 'active' : '' }`}
           >
             <Users className="h-5 w-5 mr-3" /> 
             <span>Users</span>
@@ -290,9 +289,8 @@ const AdminDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('vehicles')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'vehicles' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
-            }`}
+            className={`nav-item ${
+              activeTab === 'vehicles' ? 'active' : '' }`}
           >
             <Car className="h-5 w-5 mr-3" /> 
             <span>Fleet</span>
@@ -300,9 +298,8 @@ const AdminDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('officers')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'officers' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
-            }`}
+            className={`nav-item ${
+              activeTab === 'officers' ? 'active' : '' }`}
           >
             <UserCog className="h-5 w-5 mr-3" /> 
             <span>Officers</span>
@@ -310,9 +307,8 @@ const AdminDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('tasks')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'tasks' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
-            }`}
+            className={`nav-item ${
+              activeTab === 'tasks' ? 'active' : '' }`}
           >
             <ClipboardList className="h-5 w-5 mr-3" /> 
             <span>Tasks</span>
@@ -320,9 +316,8 @@ const AdminDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('payments')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'payments' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
-            }`}
+            className={`nav-item ${
+              activeTab === 'payments' ? 'active' : '' }`}
           >
             <CreditCard className="h-5 w-5 mr-3" /> 
             <span>Trip Payments</span>
@@ -330,9 +325,8 @@ const AdminDashboard = () => {
 
           <button 
             onClick={() => setActiveTab('taxes')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'taxes' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
-            }`}
+            className={`nav-item ${
+              activeTab === 'taxes' ? 'active' : '' }`}
           >
             <Banknote className="h-5 w-5 mr-3" /> 
             <span>Taxes & Dues</span>
@@ -340,9 +334,8 @@ const AdminDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('complaints')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'complaints' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
-            }`}
+            className={`nav-item ${
+              activeTab === 'complaints' ? 'active' : '' }`}
           >
             <ShieldAlert className="h-5 w-5 mr-3" /> 
             <span>Complaints</span>
@@ -350,9 +343,8 @@ const AdminDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('reports')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'reports' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
-            }`}
+            className={`nav-item ${
+              activeTab === 'reports' ? 'active' : '' }`}
           >
             <BarChart3 className="h-5 w-5 mr-3" /> 
             <span>Analytics</span>
@@ -360,9 +352,8 @@ const AdminDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('settings')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
-              activeTab === 'settings' ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
-            }`}
+            className={`nav-item ${
+              activeTab === 'settings' ? 'active' : '' }`}
           >
             <Settings className="h-5 w-5 mr-3" /> 
             <span>Settings</span>
@@ -376,7 +367,7 @@ const AdminDashboard = () => {
           
           <div className="mb-8">
             <p className="text-primary-600 dark:text-primary-400 font-semibold mb-1">
-              Welcome, {userData?.name?.split(' ')[0] || 'Admin'}! 👋
+              Welcome, {userData?.name?.split(' ')[0] || 'Admin'}! 
             </p>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
               {activeTab.replace('-', ' ')}
@@ -388,7 +379,7 @@ const AdminDashboard = () => {
 
           {/* USERS TAB */}
           {activeTab === 'users' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
                   <thead className="bg-gray-50 dark:bg-slate-900">
@@ -434,7 +425,7 @@ const AdminDashboard = () => {
           {activeTab === 'vehicles' && (
             <div className="space-y-6">
               {/* Vehicle List */}
-              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+              <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
                 <div className="p-4 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
                   <h3 className="font-bold text-gray-900 dark:text-white">All Registered Vehicles</h3>
                   <span className="bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-400 py-1 px-3 rounded-full text-xs font-bold">{vehicles.length} Total</span>
@@ -490,7 +481,7 @@ const AdminDashboard = () => {
               </div>
 
               {/* Change of Ownership */}
-              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Change of Ownership</h3>
                 <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">Transfer a vehicle's registration to a new owner. This action is logged.</p>
                 <form onSubmit={handleAdminOwnershipTransfer} className="max-w-xl space-y-4">
@@ -503,7 +494,7 @@ const AdminDashboard = () => {
                       ))}
                     </select>
                   </div>
-                  <div className="bg-gray-50 dark:bg-slate-900 p-4 rounded-xl border border-gray-200 dark:border-slate-700 space-y-3">
+                  <div className="bg-gray-50 dark:bg-slate-900 p-4 rounded-md border border-gray-200 dark:border-slate-700 space-y-3">
                     <h4 className="font-bold text-gray-800 dark:text-white text-sm">New Owner Details</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
@@ -531,7 +522,7 @@ const AdminDashboard = () => {
           {/* OFFICERS TAB */}
           {activeTab === 'officers' && (
             <div className="space-y-6">
-              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 p-6 transition-colors">
+              <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6 transition-colors">
                 <h3 className="font-bold text-gray-900 dark:text-white mb-4">Create Transport Officer Account</h3>
                 <form onSubmit={handleCreateOfficer} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
                   <div>
@@ -561,7 +552,7 @@ const AdminDashboard = () => {
                 </form>
               </div>
 
-              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+              <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
                 <div className="p-4 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
                   <h3 className="font-bold text-gray-900 dark:text-white">Active Transport Officers</h3>
                   <span className="bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-400 py-1 px-3 rounded-full text-xs font-bold">
@@ -611,7 +602,7 @@ const AdminDashboard = () => {
 
           {/* PAYMENTS TAB */}
           {activeTab === 'payments' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
               <div className="p-4 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
                 <h3 className="font-bold text-gray-900 dark:text-white">Transaction Logs</h3>
                 <div className="text-sm">
@@ -668,7 +659,7 @@ const AdminDashboard = () => {
 
           {/* TAXES TAB */}
           {activeTab === 'taxes' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
               <div className="p-6 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900">
                 <h3 className="font-bold text-gray-900 dark:text-white text-lg">System Taxes & Dues Overview</h3>
                 <p className="text-gray-500 dark:text-gray-400 mt-1 text-sm">Monitor all assigned and paid driver dues across the campus.</p>
@@ -746,22 +737,22 @@ const AdminDashboard = () => {
             <div className="space-y-6">
               {/* Top Stats */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm">
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 shadow-sm">
                   <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Users</h4>
                   <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{users.length}</p>
                   <p className="text-xs text-green-500 mt-1">↑ Platform Members</p>
                 </div>
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm">
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 shadow-sm">
                   <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Bookings</h4>
                   <p className="text-3xl font-bold text-primary-600 dark:text-primary-400 mt-2">{bookings.length}</p>
                   <p className="text-xs text-blue-500 mt-1">All time rides</p>
                 </div>
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm">
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 shadow-sm">
                   <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400">Open Complaints</h4>
                   <p className="text-3xl font-bold text-red-500 dark:text-red-400 mt-2">{openComplaints}</p>
                   <p className="text-xs text-gray-500 mt-1">{resolvedComplaints} resolved</p>
                 </div>
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm">
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 shadow-sm">
                   <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Revenue</h4>
                   <p className="text-3xl font-bold text-green-600 dark:text-green-400 mt-2">₦{totalRevenue.toLocaleString()}</p>
                   <p className="text-xs text-green-500 mt-1">↑ Paid rides</p>
@@ -772,7 +763,7 @@ const AdminDashboard = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 
                 {/* User Demographics Donut Chart (Pure SVG) */}
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm">
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 shadow-sm">
                   <h3 className="font-bold text-gray-900 dark:text-white mb-6">Platform Demographics</h3>
                   <div className="flex flex-col items-center">
                     <svg width="220" height="220" viewBox="0 0 220 220" className="mb-6">
@@ -810,7 +801,7 @@ const AdminDashboard = () => {
                 </div>
 
                 {/* Booking Status Bar Chart (Pure CSS) */}
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm">
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 shadow-sm">
                   <h3 className="font-bold text-gray-900 dark:text-white mb-6">Ride Status Overview</h3>
                   <div className="space-y-6 mt-4">
                     <div>
@@ -846,15 +837,15 @@ const AdminDashboard = () => {
                   <div className="mt-8 pt-6 border-t border-gray-200 dark:border-slate-700">
                     <h4 className="text-sm font-bold text-gray-900 dark:text-white mb-4">Payment Breakdown</h4>
                     <div className="flex gap-4">
-                      <div className="flex-1 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl text-center">
+                      <div className="flex-1 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-md text-center">
                         <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{bookings.filter(b => b.payment_method === 'monnify_online').length}</p>
                         <p className="text-xs text-gray-500 mt-1">Monnify</p>
                       </div>
-                      <div className="flex-1 bg-green-50 dark:bg-green-900/20 p-4 rounded-xl text-center">
+                      <div className="flex-1 bg-green-50 dark:bg-green-900/20 p-4 rounded-md text-center">
                         <p className="text-2xl font-bold text-green-600 dark:text-green-400">{bookings.filter(b => b.payment_method === 'cash').length}</p>
                         <p className="text-xs text-gray-500 mt-1">Cash</p>
                       </div>
-                      <div className="flex-1 bg-gray-50 dark:bg-slate-700 p-4 rounded-xl text-center">
+                      <div className="flex-1 bg-gray-50 dark:bg-slate-700 p-4 rounded-md text-center">
                         <p className="text-2xl font-bold text-gray-600 dark:text-gray-300">{bookings.filter(b => b.payment_status === 'unpaid').length}</p>
                         <p className="text-xs text-gray-500 mt-1">Unpaid</p>
                       </div>
@@ -869,7 +860,7 @@ const AdminDashboard = () => {
 
           {/* COMPLAINTS TAB */}
           {activeTab === 'complaints' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
               <div className="p-4 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
                 <h3 className="font-bold text-gray-900 dark:text-white">Student Complaints</h3>
               </div>
@@ -914,7 +905,7 @@ const AdminDashboard = () => {
 
           {/* VEHICLES TAB */}
           {activeTab === 'vehicles' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
               <div className="p-4 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
                 <h3 className="font-bold text-gray-900 dark:text-white">Registered Fleet</h3>
                 <span className="bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-400 py-1 px-3 rounded-full text-xs font-bold">{vehicles.length} Vehicles</span>
@@ -965,7 +956,7 @@ const AdminDashboard = () => {
           {/* TASKS TAB */}
           {activeTab === 'tasks' && (
             <div className="space-y-4">
-              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors flex justify-between items-center">
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors flex justify-between items-center">
                 <div>
                   <h3 className="text-lg font-bold text-gray-900 dark:text-white">Active Dispatch Board</h3>
                   <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Live view of all bookings across the network.</p>
@@ -974,11 +965,11 @@ const AdminDashboard = () => {
               
               <div className="grid grid-cols-1 gap-4">
                 {bookings.length === 0 ? (
-                  <div className="bg-white dark:bg-slate-800 p-8 text-center rounded-2xl border border-gray-200 dark:border-slate-700">
+                  <div className="bg-white dark:bg-slate-800 p-8 text-center rounded-lg border border-gray-200 dark:border-slate-700">
                     <p className="text-gray-500">No active bookings found.</p>
                   </div>
                 ) : bookings.map(b => (
-                  <div key={b.id} className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-gray-200 dark:border-slate-700 flex flex-col md:flex-row justify-between md:items-center gap-4 transition-colors">
+                  <div key={b.id} className="bg-white dark:bg-slate-800 p-5 rounded-lg border border-gray-200 dark:border-slate-700 flex flex-col md:flex-row justify-between md:items-center gap-4 transition-colors">
                     <div>
                       <div className="flex items-center gap-2 mb-2">
                         <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase
@@ -1010,7 +1001,7 @@ const AdminDashboard = () => {
 
           {/* SETTINGS TAB */}
           {activeTab === 'settings' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
               <div className="p-6 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900">
                 <h3 className="font-bold text-gray-900 dark:text-white">System Configurations</h3>
                 <p className="text-sm text-gray-500 mt-1">Manage global system parameters.</p>

@@ -351,10 +351,10 @@ const OfficerDashboard = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-900 transition-colors flex flex-col md:flex-row">
+    <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-950 transition-colors flex flex-col md:flex-row">
       
       {/* Sidebar Navigation - Hidden on Mobile */}
-      <aside className="hidden md:block w-64 bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 flex flex-col transition-colors duration-300">
+      <aside className="hidden md:block w-64 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-700 flex flex-col transition-colors duration-300">
         <div className="p-6 border-b border-gray-100 dark:border-slate-700">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Transport Office</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Operational Control</p>
@@ -362,11 +362,9 @@ const OfficerDashboard = () => {
         <nav className="flex-1 p-4 flex flex-col gap-2">
           <button 
             onClick={() => setActiveTab('approvals')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+            className={`nav-item ${
               activeTab === 'approvals' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <ShieldCheck className="h-5 w-5 mr-3" />
             <span>Approvals</span>
@@ -374,11 +372,9 @@ const OfficerDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('revalidation')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+            className={`nav-item ${
               activeTab === 'revalidation' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <CheckCircle className="h-5 w-5 mr-3" />
             <span>Re-validation</span>
@@ -386,11 +382,9 @@ const OfficerDashboard = () => {
 
           <button 
             onClick={() => setActiveTab('ownership')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+            className={`nav-item ${
               activeTab === 'ownership' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <RefreshCw className="h-5 w-5 mr-3" />
             <span>Change Ownership</span>
@@ -398,11 +392,9 @@ const OfficerDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('routes')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+            className={`nav-item ${
               activeTab === 'routes' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <Map className="h-5 w-5 mr-3" />
             <span>Routes</span>
@@ -410,11 +402,9 @@ const OfficerDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('taxes')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+            className={`nav-item ${
               activeTab === 'taxes' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <Banknote className="h-5 w-5 mr-3" />
             <span>Taxes & Dues</span>
@@ -422,11 +412,9 @@ const OfficerDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('tasks')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+            className={`nav-item ${
               activeTab === 'tasks' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <ClipboardList className="h-5 w-5 mr-3" />
             <span>Tasks</span>
@@ -434,11 +422,9 @@ const OfficerDashboard = () => {
 
           <button 
             onClick={() => setActiveTab('reports')} 
-            className={`flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all ${
+            className={`nav-item ${
               activeTab === 'reports' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <FileBarChart className="h-5 w-5 mr-3" />
             <span>Reports</span>
@@ -452,7 +438,7 @@ const OfficerDashboard = () => {
           
           <div className="mb-8">
             <p className="text-primary-600 dark:text-primary-400 font-semibold mb-1">
-              Welcome, {userData?.name?.split(' ')[0] || 'Officer'}! 👋
+              Welcome, {userData?.name?.split(' ')[0] || 'Officer'}! 
             </p>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
               {activeTab.replace('-', ' ')}
@@ -471,7 +457,7 @@ const OfficerDashboard = () => {
           {/* ROUTES TAB */}
           {activeTab === 'routes' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-1 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors h-fit sticky top-4">
+              <div className="lg:col-span-1 bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors h-fit sticky top-4">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Add New Route</h3>
                 <form onSubmit={handleCreateRoute} className="space-y-4">
                   <div>
@@ -488,7 +474,7 @@ const OfficerDashboard = () => {
                 </form>
               </div>
 
-              <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+              <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
                 <div className="p-4 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
                   <h3 className="font-bold text-gray-900 dark:text-white">Active System Routes</h3>
                 </div>
@@ -515,7 +501,7 @@ const OfficerDashboard = () => {
 
           {/* APPROVALS TAB */}
           {activeTab === 'approvals' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
               <div className="p-6 border-b border-gray-200 dark:border-slate-700 flex flex-col sm:flex-row justify-between items-center gap-4">
                 <h3 className="font-bold text-gray-900 dark:text-white">Registered Fleet</h3>
                 <div className="relative w-full sm:w-64">
@@ -579,7 +565,7 @@ const OfficerDashboard = () => {
 
           {/* REVALIDATION TAB */}
           {activeTab === 'revalidation' && (
-            <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+            <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors">
               <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6">Vehicle Re-validation</h3>
               <form onSubmit={handleSearchRevalidation} className="max-w-2xl flex gap-4 mb-8">
                 <input 
@@ -595,7 +581,7 @@ const OfficerDashboard = () => {
               </form>
 
               {revalResult && (
-                <div className="border border-gray-200 dark:border-slate-700 rounded-xl p-6 bg-gray-50 dark:bg-slate-900 max-w-2xl animate-fade-in">
+                <div className="border border-gray-200 dark:border-slate-700 rounded-md p-6 bg-gray-50 dark:bg-slate-900 max-w-2xl animate-fade-in">
                   <div className="flex justify-between items-start mb-6 pb-6 border-b border-gray-200 dark:border-slate-700">
                     <div>
                       <h4 className="text-2xl font-black text-gray-900 dark:text-white uppercase">{revalResult.plate_number}</h4>
@@ -652,7 +638,7 @@ const OfficerDashboard = () => {
 
           {/* OWNERSHIP TAB */}
           {activeTab === 'ownership' && (
-            <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+            <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors">
               <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Change of Ownership</h3>
               <p className="text-gray-500 dark:text-gray-400 mb-6">Transfer the registration rights of a vehicle to a new driver.</p>
               
@@ -672,7 +658,7 @@ const OfficerDashboard = () => {
                   </select>
                 </div>
 
-                <div className="bg-gray-50 dark:bg-slate-900 p-5 rounded-xl border border-gray-200 dark:border-slate-700 space-y-4">
+                <div className="bg-gray-50 dark:bg-slate-900 p-5 rounded-md border border-gray-200 dark:border-slate-700 space-y-4">
                   <h4 className="font-bold text-gray-900 dark:text-white">New Owner Details</h4>
                   <div>
                     <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Full Name</label>
@@ -698,7 +684,7 @@ const OfficerDashboard = () => {
           {/* TASKS TAB */}
           {activeTab === 'tasks' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-1 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors h-fit sticky top-4">
+              <div className="lg:col-span-1 bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors h-fit sticky top-4">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Create Task</h3>
                 <form onSubmit={handleCreateTask} className="space-y-4">
                   <div>
@@ -740,10 +726,10 @@ const OfficerDashboard = () => {
               <div className="lg:col-span-2 space-y-4">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">Recent Dispatches</h3>
                 {tasks.length === 0 ? (
-                  <div className="p-8 text-center bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400">No tasks created.</div>
+                  <div className="p-8 text-center bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400">No tasks created.</div>
                 ) : (
                   tasks.sort((a,b)=> b.createdAt - a.createdAt).map(task => (
-                    <div key={task.id} className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+                    <div key={task.id} className="bg-white dark:bg-slate-800 p-5 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors">
                       <div className="flex justify-between items-start mb-2">
                         <div>
                           <span className="text-xs font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400">{task.task_type}</span>
@@ -770,21 +756,21 @@ const OfficerDashboard = () => {
           {activeTab === 'reports' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700">
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700">
                   <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total Vehicles</h4>
                   <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{vehicles.length}</p>
                 </div>
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700">
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700">
                   <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Open Complaints</h4>
                   <p className="text-3xl font-bold text-yellow-600 dark:text-yellow-400 mt-2">{complaints.filter(c => c.status === 'open').length}</p>
                 </div>
-                <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700">
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700">
                   <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Pending Approvals</h4>
                   <p className="text-3xl font-bold text-primary-600 dark:text-primary-400 mt-2">{vehicles.filter(v => v.status === 'pending').length}</p>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 overflow-hidden">
+              <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
                 <div className="p-4 border-b border-gray-200 dark:border-slate-700">
                   <h3 className="font-bold text-gray-900 dark:text-white">Recent Complaints</h3>
                 </div>
@@ -821,7 +807,7 @@ const OfficerDashboard = () => {
           {/* TAXES TAB */}
           {activeTab === 'taxes' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-1 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors h-fit sticky top-4">
+              <div className="lg:col-span-1 bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors h-fit sticky top-4">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Assign Tax/Due</h3>
                 <p className="text-gray-500 dark:text-gray-400 mb-6 text-sm">Assign dues to drivers. They will pay via their dashboard.</p>
                 <form onSubmit={handleAssignTax} className="space-y-4">
@@ -855,7 +841,7 @@ const OfficerDashboard = () => {
                   </button>
                 </form>
               </div>
-              <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+              <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
                 <div className="p-4 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
                   <h3 className="font-bold text-gray-900 dark:text-white">Recent Payments</h3>
                 </div>

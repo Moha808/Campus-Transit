@@ -51,7 +51,7 @@ const MonnifyMock = ({ isOpen, onClose, onSuccess, amount, email }) => {
       ></div>
 
       {/* Gateway Card */}
-      <div className="relative bg-white w-full max-w-sm rounded-xl shadow-2xl overflow-hidden animate-fade-in-up">
+      <div className="relative bg-white w-full max-w-sm rounded-lg shadow-lg overflow-hidden">
         
         {/* Header */}
         <div className="bg-gray-50 border-b border-gray-100 p-4 flex justify-between items-center">

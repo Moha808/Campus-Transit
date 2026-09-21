@@ -243,10 +243,10 @@ const DriverDashboard = () => {
   const pendingTripsCount = trips.filter(t => t.status === 'assigned' || t.status === 'pending').length;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-900 transition-colors flex flex-col md:flex-row">
+    <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-950 transition-colors flex flex-col md:flex-row">
       
       {/* Sidebar Navigation - Hidden on Mobile */}
-      <aside className="hidden md:block w-64 bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 flex flex-col transition-colors duration-300">
+      <aside className="hidden md:block w-64 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-700 flex flex-col transition-colors duration-300">
         <div className="p-6 border-b border-gray-100 dark:border-slate-700">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Driver Portal</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Status: <span className={`capitalize ${vehicle?.status === 'approved' ? 'text-green-600 dark:text-green-400 font-bold' : 'text-yellow-600 dark:text-yellow-400'}`}>{vehicle?.status || 'Pending'}</span></p>
@@ -255,11 +255,9 @@ const DriverDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('trips')} 
-            className={`flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg transition-colors relative ${
+            className={`nav-item ${
               activeTab === 'trips' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <div className="flex items-center">
               <MapPin className="h-5 w-5 mr-3" />
@@ -274,11 +272,9 @@ const DriverDashboard = () => {
 
           <button 
             onClick={() => setActiveTab('tasks')} 
-            className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+            className={`nav-item ${
               activeTab === 'tasks' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <CheckSquare className="h-5 w-5 mr-3" />
             <span>Tasks & Dispatches</span>
@@ -286,11 +282,9 @@ const DriverDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('vehicles')} 
-            className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+            className={`nav-item ${
               activeTab === 'vehicles' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <Car className="h-5 w-5 mr-3" />
             <span>My Vehicle</span>
@@ -298,11 +292,9 @@ const DriverDashboard = () => {
 
           <button 
             onClick={() => setActiveTab('routes')} 
-            className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+            className={`nav-item ${
               activeTab === 'routes' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <LayoutDashboard className="h-5 w-5 mr-3" />
             <span>Routes & Schedule</span>
@@ -310,11 +302,9 @@ const DriverDashboard = () => {
 
           <button 
             onClick={() => setActiveTab('dues')} 
-            className={`flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg transition-colors relative ${
+            className={`nav-item ${
               activeTab === 'dues' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <div className="flex items-center">
               <Banknote className="h-5 w-5 mr-3" />
@@ -330,11 +320,9 @@ const DriverDashboard = () => {
 
           <button 
             onClick={() => setActiveTab('profile')} 
-            className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+            className={`nav-item ${
               activeTab === 'profile' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <UserCircle className="h-5 w-5 mr-3" />
             <span>Profile & Docs</span>
@@ -349,7 +337,7 @@ const DriverDashboard = () => {
           <div className="mb-8 flex items-center justify-between">
             <div>
               <p className="text-primary-600 dark:text-primary-400 font-semibold mb-1">
-                Welcome, {userData?.name?.split(' ')[0] || 'Driver'}! 👋
+                Welcome, {userData?.name?.split(' ')[0] || 'Driver'}! 
               </p>
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
                 {activeTab === 'vehicles' ? 'Vehicle Management' : activeTab.replace('-', ' ')}
@@ -370,7 +358,7 @@ const DriverDashboard = () => {
             >
               <Bell className="h-6 w-6 text-gray-700 dark:text-gray-300" />
               {pendingTripsCount > 0 && (
-                <span className="absolute top-0 right-0 h-4 w-4 bg-red-500 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center text-[10px] text-white font-bold animate-bounce">
+                <span className="absolute top-0 right-0 h-4 w-4 bg-red-500 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center text-[10px] text-white font-bold ">
                   {pendingTripsCount}
                 </span>
               )}
@@ -379,7 +367,7 @@ const DriverDashboard = () => {
 
           {/* TRIPS TAB */}
           {activeTab === 'trips' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
               <div className="p-4 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
                 <h3 className="font-bold text-gray-900 dark:text-white">Passenger Bookings</h3>
                 {pendingTripsCount > 0 && (
@@ -439,10 +427,10 @@ const DriverDashboard = () => {
           {activeTab === 'tasks' && (
             <div className="space-y-4">
               {tasks.length === 0 ? (
-                <div className="p-8 text-center bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400">No admin tasks assigned to you right now.</div>
+                <div className="p-8 text-center bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400">No admin tasks assigned to you right now.</div>
               ) : (
                 tasks.sort((a,b)=> b.createdAt - a.createdAt).map(task => (
-                  <div key={task.id} className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+                  <div key={task.id} className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors">
                     <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-4">
                       <div>
                         <span className="text-xs font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400">{task.task_type}</span>
@@ -475,7 +463,7 @@ const DriverDashboard = () => {
 
           {/* VEHICLES TAB */}
           {activeTab === 'vehicles' && (
-            <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+            <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors">
               <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6">Registered Vehicle Details</h3>
               {vehicle ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -527,7 +515,7 @@ const DriverDashboard = () => {
                       
                       {/* Printable License Chart (Hidden on screen, visible on print) */}
                       <div className="hidden print:block fixed inset-0 bg-white z-50 p-10">
-                        <div className="border-4 border-double border-gray-900 p-8 rounded-xl max-w-2xl mx-auto mt-20">
+                        <div className="border-4 border-double border-gray-900 p-8 rounded-md max-w-2xl mx-auto mt-20">
                           <div className="text-center mb-8 border-b-2 border-gray-900 pb-4">
                             <h1 className="text-4xl font-black uppercase tracking-widest text-gray-900">Campus Transit</h1>
                             <h2 className="text-2xl font-bold uppercase mt-2 text-gray-700">Commercial Vehicle License Chart</h2>
@@ -588,7 +576,7 @@ const DriverDashboard = () => {
 
           {/* ROUTES TAB */}
           {activeTab === 'routes' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
               <div className="p-4 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
                 <h3 className="font-bold text-gray-900 dark:text-white">Active System Routes</h3>
               </div>
@@ -596,10 +584,10 @@ const DriverDashboard = () => {
                 <p className="text-gray-500 dark:text-gray-400 mb-6">These are the currently approved routes and standard fares for the campus shuttle system.</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {routes.length === 0 ? (
-                    <div className="col-span-full p-8 text-center bg-gray-50 dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400">No active routes available.</div>
+                    <div className="col-span-full p-8 text-center bg-gray-50 dark:bg-slate-900 rounded-md border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400">No active routes available.</div>
                   ) : (
                     routes.map(route => (
-                      <div key={route.id} className="bg-gray-50 dark:bg-slate-900 p-4 rounded-xl border border-gray-200 dark:border-slate-700 hover:border-primary-500 dark:hover:border-primary-500 transition-colors">
+                      <div key={route.id} className="bg-gray-50 dark:bg-slate-900 p-4 rounded-md border border-gray-200 dark:border-slate-700 dark:hover:border-primary-500 transition-colors">
                         <div className="flex items-start gap-3">
                           <div className="mt-1 bg-primary-100 dark:bg-primary-900/30 p-2 rounded-lg text-primary-600 dark:text-primary-400">
                             <MapPin className="h-5 w-5" />
@@ -619,7 +607,7 @@ const DriverDashboard = () => {
 
           {/* DUES TAB */}
           {activeTab === 'dues' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
               <div className="p-4 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
                 <h3 className="font-bold text-gray-900 dark:text-white">Taxes & Dues</h3>
               </div>
@@ -628,12 +616,12 @@ const DriverDashboard = () => {
                 
                 <div className="space-y-4">
                   {dues.length === 0 ? (
-                    <div className="p-8 text-center bg-gray-50 dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400">
+                    <div className="p-8 text-center bg-gray-50 dark:bg-slate-900 rounded-md border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400">
                       You have no assigned taxes or dues.
                     </div>
                   ) : (
                     dues.map(due => (
-                      <div key={due.id} className="bg-gray-50 dark:bg-slate-900 p-5 rounded-xl border border-gray-200 dark:border-slate-700 hover:border-primary-500 transition-colors flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                      <div key={due.id} className="bg-gray-50 dark:bg-slate-900 p-5 rounded-md border border-gray-200 dark:border-slate-700 transition-colors flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${due.status === 'paid' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>
@@ -665,7 +653,7 @@ const DriverDashboard = () => {
 
           {/* PROFILE TAB */}
           {activeTab === 'profile' && (
-            <div className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+            <div className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors">
               <div className="flex items-center gap-6 mb-8">
                 <div className="h-24 w-24 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center">
                   <UserCircle className="h-12 w-12 text-primary-600 dark:text-primary-400" />

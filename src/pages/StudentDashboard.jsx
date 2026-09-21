@@ -294,10 +294,10 @@ const StudentDashboard = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-900 transition-colors flex flex-col md:flex-row">
+    <div className="min-h-[calc(100vh-4rem)] bg-gray-50 dark:bg-slate-950 transition-colors flex flex-col md:flex-row">
       
       {/* Sidebar Navigation - Hidden on Mobile */}
-      <aside className="hidden md:block w-64 bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 flex flex-col transition-colors duration-300">
+      <aside className="hidden md:block w-64 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-700 flex flex-col transition-colors duration-300">
         <div className="p-6 border-b border-gray-100 dark:border-slate-700">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Student Portal</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Book & Travel safely</p>
@@ -305,11 +305,9 @@ const StudentDashboard = () => {
         <nav className="flex-1 p-4 flex flex-col gap-2">
           <button 
             onClick={() => setActiveTab('book')} 
-            className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+            className={`nav-item ${
               activeTab === 'book' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <Map className="h-5 w-5 mr-3" />
             <span>Book Vehicle</span>
@@ -317,11 +315,9 @@ const StudentDashboard = () => {
           
           <button 
             onClick={() => setActiveTab('trips')} 
-            className={`flex items-center justify-between px-4 py-3 text-sm font-medium rounded-lg transition-colors relative ${
+            className={`nav-item ${
               activeTab === 'trips' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <div className="flex items-center">
               <Clock className="h-5 w-5 mr-3" />
@@ -336,11 +332,9 @@ const StudentDashboard = () => {
 
           <button 
             onClick={() => setActiveTab('complaints')} 
-            className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+            className={`nav-item ${
               activeTab === 'complaints' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <ShieldAlert className="h-5 w-5 mr-3" />
             <span>Complaints</span>
@@ -348,11 +342,9 @@ const StudentDashboard = () => {
 
           <button 
             onClick={() => setActiveTab('profile')} 
-            className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
+            className={`nav-item ${
               activeTab === 'profile' 
-                ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400 font-bold' 
-                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
-            }`}
+                ? 'active' : '' }`}
           >
             <UserCircle className="h-5 w-5 mr-3" />
             <span>Profile</span>
@@ -367,7 +359,7 @@ const StudentDashboard = () => {
           <div className="mb-8 flex items-center justify-between">
             <div>
               <p className="text-primary-600 dark:text-primary-400 font-semibold mb-1">
-                Welcome, {userData?.name?.split(' ')[0] || 'Student'}! 👋
+                Welcome, {userData?.name?.split(' ')[0] || 'Student'}! 
               </p>
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
                 {activeTab.replace('-', ' ')}
@@ -387,7 +379,7 @@ const StudentDashboard = () => {
             >
               <Bell className="h-6 w-6 text-gray-700 dark:text-gray-300" />
               {activeTripsCount > 0 && (
-                <span className="absolute top-0 right-0 h-4 w-4 bg-blue-500 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center text-[10px] text-white font-bold animate-bounce">
+                <span className="absolute top-0 right-0 h-4 w-4 bg-blue-500 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center text-[10px] text-white font-bold ">
                   {activeTripsCount}
                 </span>
               )}
@@ -396,7 +388,7 @@ const StudentDashboard = () => {
 
           {/* BOOK VEHICLE TAB */}
           {activeTab === 'book' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
+            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden transition-colors">
               <div className="p-6">
                 <form onSubmit={handleBookVehicle} className="space-y-6">
                   
@@ -407,7 +399,7 @@ const StudentDashboard = () => {
                         <div 
                           key={route.id}
                           onClick={() => setSelectedRoute(route.id)}
-                          className={`cursor-pointer border rounded-xl p-4 transition-all ${selectedRoute === route.id ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 ring-2 ring-primary-500/20' : 'border-gray-200 dark:border-slate-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
+                          className={`cursor-pointer border rounded-md p-4 transition-all ${selectedRoute === route.id ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 ring-2 ring-primary-500/20' : 'border-gray-200 dark:border-slate-600 hover:border-primary-300 dark:hover:border-primary-700'}`}
                         >
                           <h4 className="font-medium text-gray-900 dark:text-white">{route.name}</h4>
                           <p className="text-sm font-bold text-primary-600 dark:text-primary-400 mt-1">₦{route.fare}</p>
@@ -467,7 +459,7 @@ const StudentDashboard = () => {
                   <button 
                     type="submit" 
                     disabled={!selectedRoute || bookingStatus === 'processing'}
-                    className="w-full bg-primary-600 text-white font-bold text-lg py-4 rounded-xl hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary-500/30"
+                    className="w-full bg-primary-600 text-white font-bold text-lg py-4 rounded-md hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-primary-500/30"
                   >
                     {bookingStatus === 'processing' ? 'Processing Request...' : 'Confirm Booking'}
                   </button>
@@ -480,14 +472,14 @@ const StudentDashboard = () => {
           {activeTab === 'trips' && (
             <div className="space-y-4">
               {trips.length === 0 ? (
-                <div className="bg-white dark:bg-slate-800 p-8 text-center rounded-2xl border border-gray-200 dark:border-slate-700">
+                <div className="bg-white dark:bg-slate-800 p-8 text-center rounded-lg border border-gray-200 dark:border-slate-700">
                   <Map className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-gray-900 dark:text-white">No trips yet</h3>
                   <p className="text-gray-500 dark:text-gray-400 mt-1">When you book a vehicle, it will appear here.</p>
                 </div>
               ) : (
                 trips.map(trip => (
-                  <div key={trip.id} className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-gray-200 dark:border-slate-700 flex flex-col sm:flex-row justify-between sm:items-center gap-4 transition-colors">
+                  <div key={trip.id} className="bg-white dark:bg-slate-800 p-5 rounded-lg border border-gray-200 dark:border-slate-700 flex flex-col sm:flex-row justify-between sm:items-center gap-4 transition-colors">
                     <div>
                       <div className="flex items-center gap-2 mb-2">
                         <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide
@@ -550,7 +542,7 @@ const StudentDashboard = () => {
           {/* COMPLAINTS TAB */}
           {activeTab === 'complaints' && (
             <div className="space-y-6">
-              <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+              <div className="bg-white dark:bg-slate-800 p-6 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">File a Report</h3>
                 <form onSubmit={submitComplaint} className="space-y-4">
                   <div>
@@ -571,7 +563,7 @@ const StudentDashboard = () => {
                     onChange={e => setComplaintText(e.target.value)}
                     required
                     placeholder="Describe the issue (e.g. Driver misconduct, lost item, vehicle condition)..."
-                    className="w-full border border-gray-300 dark:border-slate-600 rounded-xl p-4 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors h-32 resize-none"
+                    className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-4 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors h-32 resize-none"
                   ></textarea>
                   <button type="submit" className="bg-gray-900 dark:bg-primary-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-800 dark:hover:bg-primary-700 transition-colors w-full sm:w-auto">
                     Submit Report
@@ -579,7 +571,7 @@ const StudentDashboard = () => {
                 </form>
               </div>
 
-              <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors overflow-hidden">
+              <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors overflow-hidden">
                 <div className="p-4 border-b border-gray-200 dark:border-slate-700">
                   <h3 className="font-bold text-gray-900 dark:text-white">Previous Reports</h3>
                 </div>
@@ -611,7 +603,7 @@ const StudentDashboard = () => {
 
           {/* PROFILE TAB */}
           {activeTab === 'profile' && (
-            <div className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-2xl border border-gray-200 dark:border-slate-700 transition-colors">
+            <div className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-lg border border-gray-200 dark:border-slate-700 transition-colors">
               <div className="flex items-center gap-6 mb-8">
                 <div className="h-24 w-24 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center">
                   <UserCircle className="h-12 w-12 text-primary-600 dark:text-primary-400" />
