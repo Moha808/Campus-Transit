@@ -99,6 +99,7 @@ const LandingPage = () => {
                   <label className="field-label">Full name</label>
                   <input required type="text" value={complaintData.fullname}
                     onChange={e => setComplaintData({ ...complaintData, fullname: e.target.value })}
+                    placeholder="e.g. John Doe"
                     className="field" />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -106,12 +107,14 @@ const LandingPage = () => {
                     <label className="field-label">Phone</label>
                     <input type="text" value={complaintData.phone}
                       onChange={e => setComplaintData({ ...complaintData, phone: e.target.value })}
+                      placeholder="e.g. 08012345678"
                       className="field" />
                   </div>
                   <div>
                     <label className="field-label">Email</label>
                     <input type="email" value={complaintData.email}
                       onChange={e => setComplaintData({ ...complaintData, email: e.target.value })}
+                      placeholder="e.g. name@campus.edu"
                       className="field" />
                   </div>
                 </div>
@@ -133,6 +136,7 @@ const LandingPage = () => {
                   <label className="field-label">Message</label>
                   <textarea required rows="4" value={complaintData.message}
                     onChange={e => setComplaintData({ ...complaintData, message: e.target.value })}
+                    placeholder="Write your suggestions, complaints, or feedback here..."
                     className="field resize-none" />
                 </div>
                 <button type="submit" disabled={submitting}

@@ -6,6 +6,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { firebaseConfig } from '../firebase';
 import Modal from '../components/Modal';
+import { getFriendlyErrorMessage } from '../utils/errorHandler';
 
 
 const Users = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
@@ -199,7 +200,7 @@ const AdminDashboard = () => {
       setModalConfig({
         isOpen: true,
         title: 'Error',
-        message: 'Failed to create officer: ' + err.message,
+        message: getFriendlyErrorMessage(err),
         type: 'danger',
         confirmText: 'OK',
         onClose: () => setModalConfig({ isOpen: false })
@@ -499,16 +500,16 @@ const AdminDashboard = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Full Name</label>
-                        <input type="text" required value={adminNewOwnerName} onChange={e=>setAdminNewOwnerName(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                        <input type="text" required value={adminNewOwnerName} onChange={e=>setAdminNewOwnerName(e.target.value)} placeholder="e.g. John Doe" className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Phone Number</label>
-                        <input type="tel" required value={adminNewOwnerPhone} onChange={e=>setAdminNewOwnerPhone(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                        <input type="tel" required value={adminNewOwnerPhone} onChange={e=>setAdminNewOwnerPhone(e.target.value)} placeholder="e.g. 08012345678" className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
                       </div>
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Email Address</label>
-                      <input type="email" required value={adminNewOwnerEmail} onChange={e=>setAdminNewOwnerEmail(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                      <input type="email" required value={adminNewOwnerEmail} onChange={e=>setAdminNewOwnerEmail(e.target.value)} placeholder="e.g. owner@campus.edu" className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
                     </div>
                   </div>
                   <button type="submit" className="w-full bg-primary-600 text-white font-bold py-3 rounded-lg hover:bg-primary-700 transition-colors">
@@ -693,11 +694,11 @@ const AdminDashboard = () => {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className={`px-2 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider ${
-                            d.status === 'paid' 
+                            d.status?.toLowerCase() === 'paid' 
                               ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
                               : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
                           }`}>
-                            {d.status || 'PAID'}
+                            {d.status?.toLowerCase() === 'paid' ? 'PAID' : (d.status?.toUpperCase() || 'UNPAID')}
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right font-bold text-gray-900 dark:text-white">

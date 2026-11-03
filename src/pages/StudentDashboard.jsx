@@ -506,8 +506,16 @@ const StudentDashboard = () => {
                     <div className="flex flex-col items-end gap-2 text-left sm:text-right">
                       <div>
                         <div className="text-xl font-bold text-primary-600 dark:text-primary-400 text-right">₦{trip.fare}</div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 uppercase tracking-wide text-right">
-                          {trip.payment_status === 'paid_cash' ? 'Paid (Cash)' : trip.payment_status}
+                        <div className="mt-1 text-right">
+                          {trip.payment_status === 'paid' || trip.payment_status === 'paid_cash' ? (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 inline-block">
+                              {trip.payment_status === 'paid_cash' ? 'Paid (Cash)' : 'PAID'}
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 inline-block">
+                              {trip.payment_status?.toUpperCase() || 'UNPAID'}
+                            </span>
+                          )}
                         </div>
                       </div>
                       {trip.payment_status === 'unpaid' && trip.status === 'completed' && (

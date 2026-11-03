@@ -624,8 +624,8 @@ const DriverDashboard = () => {
                       <div key={due.id} className="bg-gray-50 dark:bg-slate-900 p-5 rounded-md border border-gray-200 dark:border-slate-700 transition-colors flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                         <div>
                           <div className="flex items-center gap-2 mb-1">
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${due.status === 'paid' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>
-                              {due.status || 'UNPAID'}
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${due.status?.toLowerCase() === 'paid' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>
+                              {due.status?.toLowerCase() === 'paid' ? 'PAID' : (due.status?.toUpperCase() || 'UNPAID')}
                             </span>
                             <span className="text-xs text-gray-500">{due.createdAt ? due.createdAt.toDate().toLocaleDateString() : 'N/A'}</span>
                           </div>

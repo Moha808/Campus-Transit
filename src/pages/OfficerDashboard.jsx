@@ -662,15 +662,15 @@ const OfficerDashboard = () => {
                   <h4 className="font-bold text-gray-900 dark:text-white">New Owner Details</h4>
                   <div>
                     <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Full Name</label>
-                    <input type="text" required value={newOwnerName} onChange={e=>setNewOwnerName(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                    <input type="text" required value={newOwnerName} onChange={e=>setNewOwnerName(e.target.value)} placeholder="e.g. John Doe" className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Phone Number</label>
-                    <input type="tel" required value={newOwnerPhone} onChange={e=>setNewOwnerPhone(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                    <input type="tel" required value={newOwnerPhone} onChange={e=>setNewOwnerPhone(e.target.value)} placeholder="e.g. 08012345678" className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Email Address</label>
-                    <input type="email" required value={newOwnerEmail} onChange={e=>setNewOwnerEmail(e.target.value)} className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
+                    <input type="email" required value={newOwnerEmail} onChange={e=>setNewOwnerEmail(e.target.value)} placeholder="e.g. owner@campus.edu" className="w-full border border-gray-300 dark:border-slate-600 rounded-md p-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white" />
                   </div>
                 </div>
 
@@ -870,11 +870,11 @@ const OfficerDashboard = () => {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span className={`px-2 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider ${
-                              d.status === 'paid' 
+                              d.status?.toLowerCase() === 'paid' 
                                 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
                                 : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
                             }`}>
-                              {d.status || 'PAID'}
+                              {d.status?.toLowerCase() === 'paid' ? 'PAID' : (d.status?.toUpperCase() || 'UNPAID')}
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-right font-bold text-gray-900 dark:text-white">₦{d.amount}</td>
