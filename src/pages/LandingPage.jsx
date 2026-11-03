@@ -192,17 +192,28 @@ const LandingPage = () => {
       {/* ══════════════════════════════════════
           FEATURES
       ══════════════════════════════════════ */}
-      <section id="features" className="bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-10">What the platform does</h2>
+      <section id="features" className="relative overflow-hidden bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800">
+        {/* Full-bleed Background Image fitting the whole section */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <img
+            src="/campus-building.jpg"
+            alt="Campus Department Building"
+            className="w-full h-full object-cover object-center"
+          />
+          {/* Calibrated overlay for increased building visibility */}
+          <div className="absolute inset-0 bg-white/70 dark:bg-slate-900/75 backdrop-blur-[0.5px]" />
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-10 drop-shadow-sm">What the platform does</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
             {features.map(({ icon: Icon, title, desc }) => (
-              <div key={title}>
+              <div key={title} className="bg-white/90 dark:bg-slate-800/90 border border-gray-200/90 dark:border-slate-700/90 rounded-lg p-6 shadow-md backdrop-blur-md">
                 <div className="flex items-center justify-center h-9 w-9 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/40 mb-4">
                   <Icon className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 </div>
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">{title}</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{desc}</p>
+                <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -212,14 +223,25 @@ const LandingPage = () => {
       {/* ══════════════════════════════════════
           CTA
       ══════════════════════════════════════ */}
-      <section className="bg-blue-700 dark:bg-blue-800">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+      <section className="relative overflow-hidden bg-blue-700 dark:bg-blue-800">
+        {/* Background Image on Right Side (z-0 behind content) */}
+        <div className="absolute right-0 top-0 bottom-0 w-full sm:w-3/5 md:w-1/2 z-0 pointer-events-none overflow-hidden">
+          <img
+            src="/campus-building.jpg"
+            alt="Campus Department Building"
+            className="w-full h-full object-cover object-center opacity-30 dark:opacity-25"
+          />
+          {/* Smooth gradient blend into the background */}
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-700 via-blue-700/70 to-transparent dark:from-blue-800 dark:via-blue-800/70" />
+        </div>
+
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
           <div>
             <h2 className="text-xl font-bold text-white mb-1">Ready to get started?</h2>
             <p className="text-sm text-blue-100">Create your account and join the campus transit network.</p>
           </div>
           <Link to="/register"
-            className="flex-shrink-0 inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-blue-700 font-semibold text-sm px-5 py-2.5 rounded-md transition-colors">
+            className="flex-shrink-0 inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-blue-700 font-semibold text-sm px-5 py-2.5 rounded-md transition-colors shadow-md">
             Create an account
             <ArrowRight className="h-4 w-4" />
           </Link>
